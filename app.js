@@ -15,7 +15,7 @@ const LOCKED_CATS = { expense: ["Other", LOAN_INTEREST_CATEGORY], income: ["Sala
 const CATS_INCOME = ["Salary","Freelance","Bonus","Interest","Gift","Other"];
 const TAX_80C_LIMIT = 150000;
 const GITHUB_REPO = "https://github.com/naveen-yonko/Pennylogv2.1";
-const APP_VERSION = "3.1";
+const APP_VERSION = "3.2";
 const CONTACT_EMAIL = "naveen2992005@gmail.com"; // shown on the About page
 
 const TYPE_META = {
@@ -186,7 +186,7 @@ function loadLocalDB() {
 function saveLocalDB() { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }
 
 let DB = normalizeDB(loadLocalDB());
-let UI = { tab: "home", showForm: false, formType: "expense", editingId: null, recurringOpen: false, goalFormOpen: false, presetFormOpen: false, editingPresetId: null, editingRecId: null, personOpen: null, reviewYear: "", showTransfer: false, editingTransferId: null, showAccounts: false, showLoanForm: false, loanPay: null, loanOpenId: null, loanFormDir: "borrow", loanView: "owe", catTab: "expense", formAccount: null, lastAccount: null, formSource: "income", showWithdraw: false, pwVisible: false, mobileMenuOpen: false, listScope: "month", histFilter: "all", histQ: "", histCat: "", histAcct: "", histFrom: "", histTo: "" };
+let UI = { tab: "home", showForm: false, formType: "expense", editingId: null, recurringOpen: false, goalFormOpen: false, presetFormOpen: false, editingPresetId: null, editingRecId: null, personOpen: null, reviewYear: "", formKind: "", kindTouched: false, showTransfer: false, editingTransferId: null, showAccounts: false, showLoanForm: false, loanPay: null, loanOpenId: null, loanFormDir: "borrow", loanView: "owe", catTab: "expense", formAccount: null, lastAccount: null, formSource: "income", showWithdraw: false, pwVisible: false, mobileMenuOpen: false, listScope: "month", histFilter: "all", histQ: "", histCat: "", histAcct: "", histFrom: "", histTo: "" };
 let AUTH = { user: null, ready: false, mode: "login", error: "", syncState: "offline" };
 
 const OWNER_KEY = "pennylog-owner";
@@ -367,7 +367,9 @@ function deleteRecurring(id) { DB.recurring = DB.recurring.filter(r => r.id!==id
 function logRecurring(id, thisMonth) {
   const item = DB.recurring.find(r=>r.id===id);
   if (!item) return;
-  DB.txns.unshift({ id: uid(), type:item.type, amount:item.amount, category:item.category, date:todayIso(), note:item.note||"Recurring", source: item.source || "income", account: item.account });
+  const logged = { id: uid(), type:item.type, amount:item.amount, category:item.category, date:todayIso(), note:item.note||"Recurring", source: item.source || "income", account: item.account };
+  if (item.type === "expense" && (item.kind === "need" || item.kind === "want")) logged.kind = item.kind;
+  DB.txns.unshift(logged);
   DB.recurring = DB.recurring.map(r => r.id===id ? {...r, lastLoggedMonth: thisMonth} : r);
   saveDB();
 }
@@ -482,12 +484,13 @@ function txnRow(t, editable) {
   const clickAttr = editable ? `onclick="openEdit('${t.id}')"` : "";
   const autoTag = t.auto ? `<span class="pill" style="background:var(--brass-tint);color:var(--brass);margin-left:6px;vertical-align:1px">Auto</span>` : "";
   const extTag = (t.type === "saving" && t.source === "external") ? `<span class="pill" style="background:var(--brass-tint);color:var(--brass);margin-left:6px;vertical-align:1px">Outside income</span>` : "";
+  const kindTag = (t.type === "expense" && (t.kind === "need" || t.kind === "want")) ? `<span class="pill" style="background:${KIND_META[t.kind].tint};color:${KIND_META[t.kind].color};margin-left:6px;vertical-align:1px">${t.kind === "need" ? "Need" : "Want"}</span>` : "";
   const wdTag = t.type === "withdrawal" ? `<span class="pill" style="background:var(--withdraw-tint);color:var(--withdraw);margin-left:6px;vertical-align:1px">To cash</span>` : "";
   return `<button class="row" ${clickAttr} style="${editable?'':'cursor:default'}">
     <div style="display:flex;align-items:center;gap:11px;min-width:0;flex:1">
       <span class="icon-badge" style="background:${meta.tint};color:${meta.color}">${icon(catIcon(t.type),15)}</span>
       <div style="min-width:0;text-align:left">
-        <p style="font-size:13.5px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)">${esc(titleOf(t))}${extTag}${wdTag}${autoTag}</p>
+        <p style="font-size:13.5px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)">${esc(titleOf(t))}${kindTag}${extTag}${wdTag}${autoTag}</p>
         <p style="font-size:11.5px;color:var(--ink-faint);margin:0">${fmtDateShort(t.date)}${acctPart(t)}${t.note?` \u00b7 ${esc(t.note)}`:""}</p>
       </div>
     </div>
@@ -727,7 +730,13 @@ function viewList(type, emptyText) {
     html += `<button class="btn-withdraw" style="margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:8px" onclick="openWithdraw()">${icon('download',15)} Withdraw from savings to cash</button>`;
   }
   html += scopeChips();
-  if (type === "expense") html += categoryBreakdownCard(list.filter(t => t.type === "expense"), "Where your money went \u00b7 " + (UI.listScope === "all" ? "all time" : "this month"));
+  if (type === "expense") {
+    const scopeName = UI.listScope === "all" ? "all time" : "this month", thisM = todayIso().slice(0, 7);
+    const inc = DB.txns.filter(t => t.type === "income" && !t.auto && (UI.listScope === "all" || t.date.slice(0, 7) === thisM)).reduce((a, t) => a + t.amount, 0);
+    const exp = list.filter(t => t.type === "expense");
+    html += needsWantsCard(exp, "Needs vs wants \u00b7 " + scopeName, inc) + untaggedCard(exp) + needsWantsTrendCard();
+    html += categoryBreakdownCard(exp, "Where your money went \u00b7 " + scopeName);
+  }
   html += `<div class="card">`;
   if (!list.length) html += `<p class="muted">${UI.listScope==="all" ? esc(emptyText) : "Nothing logged this month yet."}</p>`;
   else list.forEach(t => html += txnRow(t, true));
@@ -1001,6 +1010,7 @@ function viewPresetsCard() {
           <div style="flex:1"><label class="fl">Type</label><select id="presetType" onchange="refreshPresetCats()"><option value="expense" ${ptype==="expense"?"selected":""}>Expense</option><option value="income" ${ptype==="income"?"selected":""}>Income</option><option value="saving" ${ptype==="saving"?"selected":""}>Saving</option></select></div>
           <div style="flex:1"><label class="fl">Category</label><select id="presetCategory">${catsFor(ptype).map(c=>`<option value="${esc(c)}" ${ep && ep.category===c?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
         </div>
+        <div><label class="fl">Need or want? (for expenses)</label><select id="presetKind"><option value="">Not set</option><option value="need" ${ep && ep.kind==="need"?"selected":""}>Need</option><option value="want" ${ep && ep.kind==="want"?"selected":""}>Want</option></select></div>
         <p id="presetError" style="font-size:12px;color:var(--danger);margin:0;display:none"></p>
       </div>
       <div class="flex-gap" style="margin-top:12px"><button class="btn-ghost" style="flex:1" onclick="closePresetForm()">Cancel</button><button class="btn-primary" style="flex:1" onclick="submitPreset()">${ep ? "Save changes" : "Add preset"}</button></div>
@@ -1048,6 +1058,7 @@ function viewRecurring(thisMonth) {
           </div></div>` : ""}
         ${(UI.recFormType !== "saving" || UI.recSource !== "external") ? `<div><label class="fl">${UI.recFormType === "income" ? "Goes into" : "Paid from"}</label><select id="recAccount">${accountOptions(er && er.account ? er.account : DB.goals.defaultAccount)}</select></div>` : ""}
         <div><label class="fl">Note (optional)</label><input id="recNote" type="text" placeholder="e.g. house rent, Nifty 50 SIP, monthly salary" value="${er ? esc(er.note || "") : ""}"/></div>
+        ${UI.recFormType === "income" || UI.recFormType === "saving" ? "" : `<div><label class="fl">Need or want?</label><select id="recKind"><option value="">Not set</option><option value="need" ${er && er.kind==="need"?"selected":""}>Need</option><option value="want" ${er && er.kind==="want"?"selected":""}>Want</option></select></div>`}
         <p id="recError" style="font-size:12px;color:var(--danger);margin:0;display:none"></p>
       </div>
       <div class="flex-gap" style="margin-top:12px">
@@ -1473,7 +1484,8 @@ function viewSheet() {
       <div style="display:flex;flex-direction:column;gap:12px">
         <div id="presetWrap">${presetBlock(type)}</div>
         <div><label class="fl">Amount (\u20B9)</label><input id="fAmount" type="number" min="0" step="1" placeholder="0" value="${amt}"/></div>
-        <div><label class="fl">Category</label><select id="fCategory">${cats.map(c=>`<option value="${esc(c)}" ${editingTxn&&editingTxn.category===c?'selected':''}>${esc(c)}</option>`).join("")}</select></div>
+        <div><label class="fl">Category</label><select id="fCategory" onchange="suggestKind()">${cats.map(c=>`<option value="${esc(c)}" ${editingTxn&&editingTxn.category===c?'selected':''}>${esc(c)}</option>`).join("")}</select></div>
+        <div id="kindWrap">${kindBlock(type)}</div>
         <div id="sourceWrap">${sourceBlock(type)}</div>
         <div id="accountWrap">${accountBlock(type)}</div>
         <div><label class="fl">Date</label><input id="fDate" type="date" value="${date}"/></div>
@@ -1850,6 +1862,7 @@ function viewReview() {
   h += hl("Average spend a month", fmtINR(d.avgSpend), "over " + d.activeMonths + " active month" + (d.activeMonths === 1 ? "" : "s"));
   if (d.biggestIncome) h += hl("Biggest income", fmtINR(d.biggestIncome.amount), esc(d.biggestIncome.category) + " \u00b7 " + fmtDateFull(d.biggestIncome.date));
   html += `<div class="card">${sectionLabel("Highlights")}${h}</div>`;
+  html += needsWantsCard(d.expenses, "Needs vs wants \u00b7 " + year, d.income);
   html += categoryBreakdownCard(d.expenses, "Where your money went \u00b7 " + year);
   if (d.topExpenses.length) {
     html += `<div class="card">${sectionLabel("Biggest expenses")}${d.topExpenses.map(t => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><span style="min-width:0"><span style="display:block;font-size:13px">${esc(t.note || t.category)}</span><span style="display:block;font-size:11px;color:var(--ink-faint)">${esc(t.category)} \u00b7 ${fmtDateFull(t.date)}</span></span><span class="num" style="font-weight:700;font-size:13.5px;color:var(--expense);flex-shrink:0">${fmtINR(t.amount)}</span></div>`).join("")}</div>`;
@@ -1893,7 +1906,7 @@ function guessHeaderRow(rows) {
 }
 function guessCsvMap(headers) {
   const find = (re) => headers.findIndex(h => re.test(h));
-  const map = { date: -1, desc: -1, amount: -1, debit: -1, credit: -1, category: -1, type: -1 };
+  const map = { date: -1, desc: -1, amount: -1, debit: -1, credit: -1, category: -1, type: -1, kind: -1 };
   map.date = headers.findIndex(h => /date/i.test(h) && !/value/i.test(h)); if (map.date < 0) map.date = find(/date/i);
   map.desc = find(/narration|description|particulars|details|remarks|note|memo|payee/i);
   map.debit = find(/debit|withdraw|\bdr\b|paid out|money out/i);
@@ -1901,6 +1914,7 @@ function guessCsvMap(headers) {
   map.amount = find(/^(txn |transaction )?amount/i);
   map.category = find(/category/i);
   map.type = find(/^(txn |transaction )?type$/i);
+  map.kind = find(/^kind$|need.?(or|\/|vs).?want/i);
   const mode = (map.debit >= 0 && map.credit >= 0) ? "split" : (map.type >= 0 && map.amount >= 0) ? "typed" : "single";
   return { map, mode };
 }
@@ -1942,7 +1956,7 @@ function csvCandidates() {
   DB.txns.forEach(t => { if (t.auto) return; const k = t.date + "|" + t.type + "|" + round2(t.amount); (pool[k] = pool[k] || []).push(t); });
   c.rows.slice(c.headerRow + 1).forEach((r, i) => {
     const get = (k) => (c.map[k] >= 0 && c.map[k] < r.length ? r[c.map[k]] : "");
-    const cd = { idx: i, raw: r, date: parseCsvDate(get("date"), c.dateFmt), type: null, amount: 0, note: get("desc"), category: "Other", skip: "", duplicate: false };
+    const cd = { idx: i, raw: r, date: parseCsvDate(get("date"), c.dateFmt), type: null, amount: 0, note: get("desc"), category: "Other", kind: "", skip: "", duplicate: false };
     if (c.mode === "split") {
       const dv = parseCsvAmount(get("debit")), cv = parseCsvAmount(get("credit"));
       if (dv && Math.abs(dv) > 0) { cd.type = "expense"; cd.amount = Math.abs(dv); }
@@ -1963,6 +1977,8 @@ function csvCandidates() {
       const given = get("category").trim().toLowerCase();
       const match = given ? catsFor(cd.type).find(x => x.toLowerCase() === given) : null;
       cd.category = match || (c.autoCat ? csvGuessCategory(cd.type, cd.note) : "Other");
+      const kv = String(get("kind")).trim().toLowerCase();
+      if (cd.type === "expense" && (kv === "need" || kv === "want")) cd.kind = kv;
       const k = cd.date + "|" + cd.type + "|" + cd.amount;
       if (pool[k] && pool[k].length) { pool[k].pop(); cd.duplicate = true; } // each existing entry can match only one row
     }
@@ -2002,7 +2018,7 @@ function csvImportDo() {
   const chosen = csvCandidates().filter(x => x.include);
   if (!chosen.length) { CSV.error = "Nothing selected to import."; csvRender(); return; }
   const acct = resolveAcct(CSV.account);
-  const entries = chosen.map(x => ({ id: uid(), type: x.type, amount: x.amount, category: x.category, date: x.date, note: x.note, account: acct }));
+  const entries = chosen.map(x => { const e = { id: uid(), type: x.type, amount: x.amount, category: x.category, date: x.date, note: x.note, account: acct }; if (x.kind) e.kind = x.kind; return e; });
   if (JSON.stringify(DB).length + JSON.stringify(entries).length > 900000) { CSV.error = "That would make your data too large to sync. Import a shorter date range."; csvRender(); return; }
   const snap = takeSnap();
   DB.txns = entries.concat(DB.txns);
@@ -2043,6 +2059,7 @@ function viewCsvSheet() {
         ${c.mode === "typed" ? sel("Type column", "type", false) : ""}
       </div>
       <div class="flex-gap" style="flex-wrap:wrap">${sel("Description column", "desc", true)}${sel("Category column", "category", true)}</div>
+      ${c.map.kind >= 0 ? `<p style="font-size:11.5px;color:var(--ink-soft);margin:0">Need / want tags from the \u201c${esc(col(c.map.kind))}\u201d column will be imported too.</p>` : ""}
       ${c.mode === "single" ? `<label style="display:flex;gap:8px;align-items:center;font-size:12.5px"><input type="checkbox" ${c.invert ? "checked" : ""} onchange="csvOptSet('invert', this.checked)"/> Flip signs (credit-card statements show spends as positive)</label>` : ""}
       <label style="display:flex;gap:8px;align-items:center;font-size:12.5px"><input type="checkbox" ${c.autoCat ? "checked" : ""} onchange="csvOptSet('autoCat', this.checked)"/> Guess categories from the description (Swiggy \u2192 Food, Uber \u2192 Transport\u2026)</label>
       <div><label class="fl">Import into account</label><select onchange="csvOptSet('account', this.value)">${accountOptions(CSV.account)}</select></div>
@@ -2053,6 +2070,95 @@ function viewCsvSheet() {
     ${c.error ? `<p style="font-size:12px;color:var(--danger);margin:8px 0 0">${esc(c.error)}</p>` : ""}
     <div class="flex-gap" style="margin-top:16px"><button class="btn-ghost" style="flex:1" onclick="csvCancel()">Cancel</button><button class="btn-primary" style="flex:1" onclick="csvImportDo()">Import ${nNew} ${nNew === 1 ? "entry" : "entries"}</button></div>
   </div></div>`;
+}
+
+/* ==================== needs vs wants ==================== */
+// An expense can carry kind: "need" or "want" (anything else = not tagged yet)
+const KIND_META = { need: { label: "Needs", color: "var(--income)", tint: "var(--income-tint)" }, want: { label: "Wants", color: "var(--withdraw)", tint: "var(--withdraw-tint)" } };
+const KIND_DEFAULTS = { Rent: "need", Utilities: "need", Health: "need", Transport: "need", Shopping: "want", Entertainment: "want" }; // only a starting suggestion
+function kindBlock(type) {
+  if (type !== "expense") return "";
+  const k = UI.formKind || "";
+  const b = (v, l, cls) => `<button type="button" class="srcbtn ${k === v ? cls : ""}" onclick="setFormKind('${v}')">${l}</button>`;
+  return `<div><label class="fl">Need or want?</label><div class="flex-gap" id="kindButtons">${b("need", "Need", "on-income")}${b("want", "Want", "on-external")}</div>
+    <p style="font-size:11px;color:var(--ink-faint);margin:6px 0 0">Optional. Needs are things you can't skip (rent, bills, groceries, medicine). Wants are nice to have. Tap again to clear.</p></div>`;
+}
+function refreshKind() { const w = document.getElementById("kindWrap"); if (w) w.innerHTML = kindBlock(UI.formType); }
+function setFormKind(k) { UI.formKind = UI.formKind === k ? "" : k; UI.kindTouched = true; refreshKind(); }
+// Pre-selects what you chose last time for this category (or a sensible starting guess), until you pick yourself
+function suggestKind() {
+  if (UI.formType !== "expense" || UI.kindTouched) return;
+  const sel = document.getElementById("fCategory"), cat = sel ? sel.value : "";
+  const last = DB.txns.find(t => t.type === "expense" && t.category === cat && (t.kind === "need" || t.kind === "want"));
+  UI.formKind = last ? last.kind : (KIND_DEFAULTS[cat] || "");
+  refreshKind();
+}
+function kindTotals(list) {
+  let need = 0, want = 0, none = 0;
+  list.forEach(t => { if (t.type !== "expense" || t.auto) return; if (t.kind === "need") need += t.amount; else if (t.kind === "want") want += t.amount; else none += t.amount; });
+  need = round2(need); want = round2(want); none = round2(none);
+  return { need, want, none, total: round2(need + want + none) };
+}
+function kindMonthly(n) {
+  const out = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const key = monthKeyOffset(-i);
+    out.push({ key, ...kindTotals(DB.txns.filter(t => t.date && t.date.slice(0, 7) === key)) });
+  }
+  return out;
+}
+function stackedKindBars(data) {
+  const w = 300, h = 110, slot = w / data.length, bw = Math.min(26, slot * 0.55);
+  const max = Math.max(1, ...data.map(d => d.total));
+  let bars = "";
+  data.forEach((d, i) => {
+    const x = slot * i + (slot - bw) / 2; let y = h;
+    [[d.need, KIND_META.need.color, "Needs"], [d.want, KIND_META.want.color, "Wants"], [d.none, "var(--ink-faint)", "Not tagged"]].forEach(([v, c, l]) => {
+      if (!(v > 0)) return;
+      const bh = Math.max(2, (v / max) * (h - 8)); y -= bh;
+      bars += `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="2" fill="${c}" ${l === "Not tagged" ? 'opacity=".45"' : ""}><title>${l}, ${monthLabel(d.key)}: ${fmtINR(v)}</title></rect>`;
+    });
+    bars += `<text x="${slot * i + slot / 2}" y="${h + 13}" text-anchor="middle" font-size="9.5" fill="var(--ink-faint)">${monthLabel(d.key)}</text>`;
+  });
+  return `<svg width="100%" viewBox="0 0 ${w} ${h + 18}" style="display:block"><line x1="0" y1="${h}" x2="${w}" y2="${h}" stroke="var(--line)" stroke-width="1"/>${bars}</svg>`;
+}
+function needsWantsCard(list, title, income) {
+  const k = kindTotals(list);
+  if (!(k.total > 0)) return "";
+  const tagged = k.need + k.want;
+  const pct = (v) => Math.round((v / k.total) * 100);
+  const seg = (v, c, o) => v > 0 ? `<div style="width:${(v / k.total) * 100}%;background:${c};${o ? "opacity:.45;" : ""}"></div>` : "";
+  const row = (label, v, c) => `<div style="display:flex;align-items:center;gap:8px;font-size:12.5px;padding:4px 0"><span style="width:9px;height:9px;border-radius:50%;background:${c};flex-shrink:0"></span><span style="flex:1;color:var(--ink-soft)">${label}</span><span class="num" style="font-weight:700">${fmtINR(v)}</span><span style="width:34px;text-align:right;color:var(--ink-faint);font-size:11.5px">${pct(v)}%</span></div>`;
+  let html = `<div class="card">${sectionLabel(title)}`;
+  if (tagged > 0) {
+    html += `<div style="display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--track);margin-bottom:10px">${seg(k.need, KIND_META.need.color)}${seg(k.want, KIND_META.want.color)}${seg(k.none, "var(--ink-faint)", true)}</div>`;
+    html += row("Needs", k.need, KIND_META.need.color) + row("Wants", k.want, KIND_META.want.color);
+    if (k.none > 0) html += row("Not tagged yet", k.none, "var(--ink-faint)");
+    if (income > 0) html += `<p style="font-size:11.5px;color:var(--ink-soft);margin:8px 0 0">Needs are ${Math.round((k.need / income) * 100)}% of your income and wants ${Math.round((k.want / income) * 100)}%. A common rule of thumb is about 50% needs and 30% wants.</p>`;
+  } else {
+    html += `<p class="muted" style="margin:0">Nothing is tagged yet. Mark each expense as a need or a want and this fills in.</p>`;
+  }
+  return html + `</div>`;
+}
+function untaggedCard(list) {
+  const rows = list.filter(t => t.type === "expense" && !t.auto && t.kind !== "need" && t.kind !== "want").sort((a, b) => b.amount - a.amount);
+  if (!rows.length) return "";
+  const btn = (id, v, l) => `<button onclick="setKind('${id}','${v}')" style="border:1px solid var(--line-strong);background:var(--card);color:${KIND_META[v].color};border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">${l}</button>`;
+  return `<div class="card">${sectionLabel("Tag your spending")}
+    <p class="muted" style="margin:0 0 8px">${rows.length} expense${rows.length === 1 ? "" : "s"} (${fmtINR(rows.reduce((a, t) => a + t.amount, 0))}) not tagged. Biggest first:</p>
+    ${rows.slice(0, 8).map(t => `<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)"><span style="flex:1;min-width:0"><span style="display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.note || t.category)}</span><span style="display:block;font-size:11px;color:var(--ink-faint)">${esc(t.category)} \u00b7 ${fmtDateFull(t.date)}</span></span><span class="num" style="font-weight:700;font-size:13px;flex-shrink:0">${fmtINR(t.amount)}</span>${btn(t.id, "need", "Need")}${btn(t.id, "want", "Want")}</div>`).join("")}
+    ${rows.length > 8 ? `<p class="muted" style="margin:8px 0 0">${rows.length - 8} more. Tag these and the rest appear.</p>` : ""}</div>`;
+}
+function setKind(id, kind) {
+  const t = DB.txns.find(x => x.id === id);
+  if (!t || t.type !== "expense" || (kind !== "need" && kind !== "want")) return;
+  t.kind = kind; saveDB(); render();
+}
+function needsWantsTrendCard() {
+  const data = kindMonthly(6);
+  if (!data.some(d => d.need > 0 || d.want > 0)) return "";
+  const dot = (c, l) => `<span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--ink-soft)"><span style="width:8px;height:8px;border-radius:2px;background:${c}"></span>${l}</span>`;
+  return `<div class="card">${sectionLabel("Needs vs wants \u00b7 last 6 months")}${stackedKindBars(data)}<div style="display:flex;gap:14px;margin-top:10px;flex-wrap:wrap">${dot(KIND_META.need.color, "Needs")}${dot(KIND_META.want.color, "Wants")}${dot("var(--ink-faint)", "Not tagged")}</div></div>`;
 }
 
 /* ==================== toast, undo and budget alerts ==================== */
@@ -2276,9 +2382,10 @@ function setTab(t) { UI.tab = t; render(); window.scrollTo(0, 0); }
 function setListScope(k) { UI.listScope = k; render(); }
 function setHistFilter(k) { UI.histFilter = k; render(); }
 function openForm(type, presetId) {
-  UI.formType = type; UI.editingId = null; UI.formSource = "income";
+  UI.formType = type; UI.editingId = null; UI.formSource = "income"; UI.formKind = ""; UI.kindTouched = false;
   UI.formAccount = acctById(UI.lastAccount) ? UI.lastAccount : DB.goals.defaultAccount;
   UI.showForm = true; render();
+  suggestKind();
   if (presetId) applyPreset(presetId);
 }
 function openEdit(id) {
@@ -2286,6 +2393,7 @@ function openEdit(id) {
   if (!t) return;
   if (t.type === "transfer") { openTransfer(id); return; }
   UI.formType = t.type; UI.editingId = id; UI.formSource = t.source === "external" ? "external" : "income";
+  UI.formKind = (t.kind === "need" || t.kind === "want") ? t.kind : ""; UI.kindTouched = true;
   UI.formAccount = resolveAcct(t.account);
   UI.showForm = true; render();
 }
@@ -2296,6 +2404,7 @@ function refreshSheetExtras() {
   document.getElementById("sourceWrap").innerHTML = sourceBlock(t);
   document.getElementById("accountWrap").innerHTML = accountBlock(t);
   document.getElementById("presetWrap").innerHTML = presetBlock(t);
+  refreshKind();
 }
 function setSheetType(t) {
   UI.formType = t;
@@ -2307,7 +2416,9 @@ function setSheetType(t) {
     else { btn.classList.remove("on"); btn.style.background=""; btn.style.color=""; }
   });
   UI.formSource = "income";
+  UI.formKind = ""; UI.kindTouched = false;
   refreshSheetExtras();
+  suggestKind();
 }
 function setSheetSource(s) {
   UI.formSource = s;
@@ -2331,6 +2442,10 @@ function applyPreset(id) {
     if (!Array.from(sel.options || []).some(o => o.value === p.category)) sel.insertAdjacentHTML("beforeend", `<option value="${esc(p.category)}">${esc(p.category)}</option>`);
     sel.value = p.category;
   }
+  if (p.type === "expense") {
+    if (p.kind === "need" || p.kind === "want") { UI.formKind = p.kind; UI.kindTouched = true; refreshKind(); }
+    else { UI.kindTouched = false; suggestKind(); }
+  }
 }
 function submitSheet() {
   const amount = Number(document.getElementById("fAmount").value);
@@ -2342,6 +2457,8 @@ function submitSheet() {
   if (!date) { err.textContent = "Pick a date."; err.style.display="block"; return; }
   const entry = { type: UI.formType, amount, category, date, note };
   if (UI.formType === "saving") entry.source = UI.formSource;
+  if (UI.formType === "expense" && (UI.formKind === "need" || UI.formKind === "want")) entry.kind = UI.formKind;
+  else if (UI.editingId) entry.kind = ""; // clears an old tag when editing
   if (sheetNeedsAccount(UI.formType)) {
     entry.account = resolveAcct(UI.formAccount);
     if (UI.formType === "expense" || UI.formType === "saving") {
@@ -2502,8 +2619,9 @@ function submitPreset() {
   if (!label) { err.textContent = "Give the preset a name."; err.style.display = "block"; return; }
   if (!amount || amount <= 0) { err.textContent = "Enter an amount greater than 0."; err.style.display = "block"; return; }
   const existing = UI.editingPresetId ? DB.goals.presets.find(p => p.id === UI.editingPresetId) : null;
-  if (existing) Object.assign(existing, { label, amount, type, category });
-  else DB.goals.presets.push({ id: uid(), label, amount, type, category });
+  const pk = document.getElementById("presetKind"), kind = (type === "expense" && pk && (pk.value === "need" || pk.value === "want")) ? pk.value : "";
+  if (existing) Object.assign(existing, { label, amount, type, category, kind });
+  else DB.goals.presets.push({ id: uid(), label, amount, type, category, kind });
   UI.presetFormOpen = false; UI.editingPresetId = null; saveDB(); render();
 }
 function deletePreset(id) { DB.goals.presets = DB.goals.presets.filter(p => p.id !== id); if (UI.editingPresetId === id) { UI.editingPresetId = null; UI.presetFormOpen = false; } saveDB(); render(); }
@@ -2709,6 +2827,7 @@ function submitRecurring() {
   const entry = { type: UI.recFormType||"expense", amount, category, day, note };
   if (entry.type === "saving") entry.source = UI.recSource || "income";
   const ra = document.getElementById("recAccount"); if (ra) entry.account = ra.value;
+  const rk = document.getElementById("recKind"); entry.kind = (entry.type === "expense" && rk && (rk.value === "need" || rk.value === "want")) ? rk.value : "";
   const existing = UI.editingRecId ? DB.recurring.find(r => r.id === UI.editingRecId) : null;
   if (existing) {
     ["source", "account"].forEach(k => { delete existing[k]; }); // drop fields the new type may not use
@@ -2719,11 +2838,11 @@ function submitRecurring() {
 }
 
 function exportCsv() {
-  const header = "date,type,category,amount,source,account,note";
+  const header = "date,type,category,amount,source,account,note,kind";
   const q = (v) => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
   const rows = DB.txns.map(t => {
     const acct = t.type === "transfer" ? acctName(t.from) + " -> " + acctName(t.to) : (accountEffects(t).length ? acctName(t.account) : "");
-    return [t.date, t.type, q(t.category), t.amount, t.source || "", q(acct), q(t.note)].join(",");
+    return [t.date, t.type, q(t.category), t.amount, t.source || "", q(acct), q(t.note), t.type === "expense" && (t.kind === "need" || t.kind === "want") ? t.kind : ""].join(",");
   });
   const csv = [header, ...rows].join("\n");
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });

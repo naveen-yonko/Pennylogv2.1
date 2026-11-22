@@ -17,7 +17,7 @@ let lastAlert = ""; global.alert = (m) => { lastAlert = m; };
 const RealDate = Date;
 global.Date = class extends RealDate { constructor(...a) { if (a.length) super(...a); else super("2026-10-12T11:00:00"); } static now() { return new RealDate("2026-10-12T11:00:00").getTime(); } };
 eval(fs.readFileSync(path.join(__dirname, "app.js"), "utf8") + `
-;global.__t = { get DB(){return DB;}, setDB:(d)=>{DB=normalizeDB(d);}, UI, AUTH, computeStats, buildLedger, viewHome, viewHistory, viewList, viewIncome, viewGoals, viewSheet, viewTransferSheet, viewAccountsSheet, viewCategoriesCard, viewPresetsCard, viewAbout, viewLoans, viewLoanSheet, viewLoanPaySheet, homeLoansCard, safeToSpendCard, reconcileCard, render, accountBalances, openingTotal, acctName, savingCategories, catsFor, submitSheet, submitTransfer, openTransfer, openForm, openEdit, applyPreset, setSheetType, setSheetSource, submitPreset, deletePreset, addCategory, renameCategory, deleteCategory, addAccount, renameAccount, setAccountBalance, deleteAccount, makeDefaultAccount, setAccountCredit, logRecurring, doLogRecurring, exportCsv, onBudgetChange, submitWithdraw, viewWithdrawSheet, normalizeDB, txnRow, quickChips, setCatTab, viewTxns, submitGoal, renameGoal, deleteGoal, setGoalField, goalNameTaken, monthsUntil, goalCaption, loanStats, loanSuggestions, loanById, addMonthsIso, refreshLoanStatus, submitLoan, submitLoanPay, openLoanPay, undoLoanTxn, deleteLoan, overdrawMessage, updateCloseTotal, toggleLoanActivity, doSignOut, openLoans, openDebts, openLends, isLend, setLoanView, openLoanForm, doGoogleSignIn, friendlyAuthError, resetThisDevice, viewAuth, clearAllData, buildBackup, restoreFromText, fmtINR, inRange, fyRange, round2, histMatch, histResultsHtml, histActive, onHistFilter, clearHistFilters, statementHtml, printStatement, categoryBreakdownCard, incomeSpendCard, chartMonthsData, hasPin, get LOCK(){return LOCK;}, pinPress, pinBack, startSetPin, changePin, removePin, lockNow, pinCancel, setAutoLock, checkPin, viewLockScreen, viewSecurityCard, clearPinData, onVisibilityChange, themeMode, effectiveTheme, applyTheme, setTheme, viewAppearanceCard, takeSnap, showToast, doUndo, hideToast, budgetStatus, budgetAlertsCard, budgetPct, doDeleteTxn, deleteTransfer, doDeleteRecurring, get UNDO(){return UNDO;}, loanPeople, viewPeople, togglePerson, setLoanView, viewLoans, reviewData, viewReview, setReviewYear, groupedBars, parseCsv, parseCsvDate, parseCsvAmount, guessHeaderRow, guessCsvMap, csvStart, csvCandidates, csvMapSet, csvOptSet, csvToggle, csvImportDo, viewCsvSheet, csvCancel, csvHeaderRowSet, onCsvFile, get CSV(){return CSV;}, editPreset, closePresetForm, openPresetForm, editRecurring, submitRecurring, openRecurringForm, closeRecurringForm, setRecFormType, viewPresetsCard, viewRecurring, safeToSpendCard, saveDB:()=>{} };`);
+;global.__t = { get DB(){return DB;}, setDB:(d)=>{DB=normalizeDB(d);}, UI, AUTH, computeStats, buildLedger, viewHome, viewHistory, viewList, viewIncome, viewGoals, viewSheet, viewTransferSheet, viewAccountsSheet, viewCategoriesCard, viewPresetsCard, viewAbout, viewLoans, viewLoanSheet, viewLoanPaySheet, homeLoansCard, safeToSpendCard, reconcileCard, render, accountBalances, openingTotal, acctName, savingCategories, catsFor, submitSheet, submitTransfer, openTransfer, openForm, openEdit, applyPreset, setSheetType, setSheetSource, submitPreset, deletePreset, addCategory, renameCategory, deleteCategory, addAccount, renameAccount, setAccountBalance, deleteAccount, makeDefaultAccount, setAccountCredit, logRecurring, doLogRecurring, exportCsv, onBudgetChange, submitWithdraw, viewWithdrawSheet, normalizeDB, txnRow, quickChips, setCatTab, viewTxns, submitGoal, renameGoal, deleteGoal, setGoalField, goalNameTaken, monthsUntil, goalCaption, loanStats, loanSuggestions, loanById, addMonthsIso, refreshLoanStatus, submitLoan, submitLoanPay, openLoanPay, undoLoanTxn, deleteLoan, overdrawMessage, updateCloseTotal, toggleLoanActivity, doSignOut, openLoans, openDebts, openLends, isLend, setLoanView, openLoanForm, doGoogleSignIn, friendlyAuthError, resetThisDevice, viewAuth, clearAllData, buildBackup, restoreFromText, fmtINR, inRange, fyRange, round2, histMatch, histResultsHtml, histActive, onHistFilter, clearHistFilters, statementHtml, printStatement, categoryBreakdownCard, incomeSpendCard, chartMonthsData, hasPin, get LOCK(){return LOCK;}, pinPress, pinBack, startSetPin, changePin, removePin, lockNow, pinCancel, setAutoLock, checkPin, viewLockScreen, viewSecurityCard, clearPinData, onVisibilityChange, themeMode, effectiveTheme, applyTheme, setTheme, viewAppearanceCard, takeSnap, showToast, doUndo, hideToast, budgetStatus, budgetAlertsCard, budgetPct, doDeleteTxn, deleteTransfer, doDeleteRecurring, get UNDO(){return UNDO;}, kindBlock, setFormKind, suggestKind, kindTotals, kindMonthly, stackedKindBars, needsWantsCard, untaggedCard, setKind, needsWantsTrendCard, applyPreset, logRecurring, txnRow, openEdit, openForm, setSheetType, loanPeople, viewPeople, togglePerson, setLoanView, viewLoans, reviewData, viewReview, setReviewYear, groupedBars, parseCsv, parseCsvDate, parseCsvAmount, guessHeaderRow, guessCsvMap, csvStart, csvCandidates, csvMapSet, csvOptSet, csvToggle, csvImportDo, viewCsvSheet, csvCancel, csvHeaderRowSet, onCsvFile, get CSV(){return CSV;}, editPreset, closePresetForm, openPresetForm, editRecurring, submitRecurring, openRecurringForm, closeRecurringForm, setRecFormType, viewPresetsCard, viewRecurring, safeToSpendCard, saveDB:()=>{} };`);
 const t = global.__t;
 let fails = 0, passes = 0;
 const chk = (name, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); ok ? passes++ : fails++; console.log((ok ? "PASS" : "FAIL") + "  " + name + (ok ? "" : "  -> got " + JSON.stringify(got) + ", wanted " + JSON.stringify(want))); };
@@ -408,7 +408,7 @@ console.log("--- O. About page, categories, pages ---");
 const about = t.viewAbout();
 chk("About: correct repo link", about.includes("github.com/naveen-yonko/Pennylogv2.1/issues/new"), true);
 chk("About: real contact email, no placeholder", about.includes("mailto:naveen2992005@gmail.com") && !about.includes("example.com"), true);
-chk("About: current version", about.includes("Version 3.1"), true);
+chk("About: current version", about.includes("Version 3.2"), true);
 t.setDB({ goals:{expenseCats:["Food","Other"]}, recurring:[], txns:[] });
 chk("existing users get the built-in 'Loan interest' category", t.DB.goals.expenseCats.includes("Loan interest"), true);
 t.deleteCategory("expense", t.DB.goals.expenseCats.indexOf("Loan interest"));
@@ -1005,6 +1005,99 @@ chk("a chosen file is read and opens the sheet", !!t.CSV && t.CSV.name === "f.cs
 t.csvCancel(); lastAlert = ""; await t.onCsvFile({ size: 4 * 1024 * 1024, name: "huge.csv", text: () => Promise.resolve("") });
 chk("oversized files are refused", [lastAlert.includes("too big"), t.CSV], [true, null]);
 t.csvStart("e.csv", "just one line"); chk("a file with no rows is refused", [lastAlert.includes("Couldn't find any rows"), t.CSV], [true, null]);
+
+
+console.log("\n=== Part 12: needs vs wants ===");
+t.AUTH.user = null; t.hideToast();
+t.setDB({ goals:{ presets:[{ id:"pk", label:"Rent", amount:9000, type:"expense", category:"Rent", kind:"need" }, { id:"pn", label:"Movie", amount:300, type:"expense", category:"Entertainment" }] }, recurring:[], txns:[
+  tx("income",20000,"Salary","2026-10-01"), tx("expense",9000,"Rent","2026-10-02",{kind:"need",id:"k1"}), tx("expense",2000,"Entertainment","2026-10-03",{kind:"want",id:"k2"}),
+  tx("expense",1000,"Food","2026-10-04",{id:"k3"}), tx("expense",400,"Shopping","2026-10-05",{id:"k4"}), tx("expense",50,"Food","2026-10-06",{id:"k5"}),
+  tx("expense",777,"Other","2026-10-07",{auto:true}), tx("saving",500,"PPF","2026-10-08",{source:"income"}) ]});
+console.log("--- the tag in the sheet ---");
+t.UI.formType = "income"; chk("income form has no need/want control", t.kindBlock("income"), "");
+chk("expense form does", t.kindBlock("expense").includes("Need or want?"), true);
+els.kindWrap = { innerHTML: "" }; els.fCategory = { value: "Rent", options: [], innerHTML: "" };
+t.UI.formType = "expense"; t.UI.formKind = ""; t.UI.kindTouched = false; t.suggestKind();
+chk("a starting suggestion for Rent is Need", [t.UI.formKind, els.kindWrap.innerHTML.includes("on-income")], ["need", true]);
+els.fCategory.value = "Entertainment"; t.suggestKind(); chk("...and Entertainment is Want", t.UI.formKind, "want");
+els.fCategory.value = "Food"; t.suggestKind(); chk("no guess for Food (ambiguous)", t.UI.formKind, "");
+t.DB.txns.unshift(tx("expense",100,"Food","2026-10-09",{kind:"need"})); t.suggestKind();
+chk("what you chose last time for a category wins", t.UI.formKind, "need");
+t.setFormKind("want"); els.fCategory.value = "Rent"; t.suggestKind();
+chk("once you pick yourself, changing category no longer overrides it", [t.UI.formKind, t.UI.kindTouched], ["want", true]);
+t.setFormKind("want"); chk("tapping the same choice clears it", t.UI.formKind, "");
+console.log("--- saving the tag ---");
+const fillForm = (amt, cat) => { els.fAmount={value:String(amt)}; els.fCategory={value:cat}; els.fDate={value:"2026-10-10"}; els.fNote={value:"n"}; els.fError={style:{},textContent:""}; };
+t.DB.txns = t.DB.txns.filter(x => x.date !== "2026-10-09");
+t.openForm("expense"); t.UI.formKind = ""; t.setFormKind("need"); fillForm(120, "Food"); t.UI.formAccount = "acc-bank"; t.submitSheet();
+chk("new expense is saved with its tag", t.DB.txns[0].kind, "need");
+t.openForm("expense"); fillForm(30, "Food"); els.fCategory.value = "Food"; t.UI.formKind = ""; t.UI.kindTouched = true; t.submitSheet();
+chk("untagged expense is saved without one", t.DB.txns[0].kind, undefined);
+t.openEdit("k1"); chk("editing opens with the saved tag", t.UI.formKind, "need");
+t.setFormKind("need"); fillForm(9000, "Rent"); t.submitSheet();
+chk("clearing the tag while editing removes it", t.DB.txns.find(x => x.id === "k1").kind, "");
+t.openEdit("k1"); t.setFormKind("want"); fillForm(9000, "Rent"); t.submitSheet();
+chk("edit can switch need to want", t.DB.txns.find(x => x.id === "k1").kind, "want");
+t.DB.txns.find(x => x.id === "k1").kind = "need";
+chk("the row shows a Need pill", t.txnRow(t.DB.txns.find(x => x.id === "k1"), true).includes(">Need<"), true);
+chk("an untagged row shows none", /Need<|Want</.test(t.txnRow(t.DB.txns.find(x => x.id === "k3"), true)), false);
+console.log("--- totals and graphs ---");
+t.setDB({ goals:{}, recurring:[], txns:[
+  tx("income",20000,"Salary","2026-10-01"), tx("expense",9000,"Rent","2026-10-02",{kind:"need",id:"k1"}), tx("expense",2000,"Entertainment","2026-10-03",{kind:"want",id:"k2"}),
+  tx("expense",1000,"Food","2026-10-04",{id:"k3"}), tx("expense",400,"Shopping","2026-10-05",{id:"k4"}), tx("expense",50,"Food","2026-10-06",{id:"k5"}),
+  tx("expense",777,"Other","2026-10-07",{auto:true}), tx("expense",3000,"Rent","2026-09-02",{kind:"need"}), tx("expense",500,"Food","2026-09-05",{kind:"want"}) ]});
+const oct = t.kindTotals(t.DB.txns.filter(x => x.date.startsWith("2026-10")));
+chk("totals: auto rows and income are ignored; untagged counted separately", [oct.need, oct.want, oct.none, oct.total], [9000, 2000, 1450, 12450]);
+const km = t.kindMonthly(6);
+chk("six months, oldest first, with September's split", [km.length, km[5].key, km[4].need, km[4].want], [6, "2026-10", 3000, 500]);
+let nw = t.needsWantsCard(t.DB.txns.filter(x => x.date.startsWith("2026-10") && x.type === "expense"), "Needs vs wants", 20000);
+chk("card shows needs, wants and untagged with percentages", nw.includes(t.fmtINR(9000)) && nw.includes("72%") && nw.includes("16%") && nw.includes("Not tagged yet"), true);
+chk("card compares with income (rule of thumb)", nw.includes("45% of your income") && nw.includes("10%") && nw.includes("50% needs and 30% wants"), true);
+chk("no income: no comparison line", t.needsWantsCard(t.DB.txns.filter(x => x.type === "expense"), "x", 0).includes("rule of thumb"), false);
+chk("nothing tagged: friendly hint instead of a bar", t.needsWantsCard([tx("expense",100,"Food","2026-10-01")], "x", 0).includes("Nothing is tagged yet"), true);
+chk("no expenses: no card", t.needsWantsCard([], "x", 0), "");
+chk("stacked chart has needs, wants and six month labels", (() => { const g = t.stackedKindBars(km); return g.includes("Needs, Oct") && g.includes("Wants, Oct") && (g.match(/<text/g) || []).length === 6; })(), true);
+chk("trend card appears once something is tagged", t.needsWantsTrendCard().includes("last 6 months"), true);
+t.setDB({ goals:{}, recurring:[], txns:[ tx("expense",10,"Food","2026-10-01") ] });
+chk("trend card hidden while nothing is tagged", t.needsWantsTrendCard(), "");
+console.log("--- tagging existing expenses ---");
+t.setDB({ goals:{}, recurring:[], txns: Array.from({length: 10}, (_, i) => tx("expense", 100 + i, "Food", "2026-10-0" + (i % 9 + 1), { id: "u" + i })).concat([tx("expense",5000,"Rent","2026-10-02",{id:"big"})]) });
+let uc = t.untaggedCard(t.DB.txns);
+chk("untagged card lists the biggest first and caps at 8", uc.includes("setKind('big','need')") && (uc.match(/setKind\('[a-z0-9]+','need'\)/g) || []).length === 8 && uc.includes("3 more"), true);
+t.setKind("big", "need"); chk("tapping Need tags it", t.DB.txns.find(x => x.id === "big").kind, "need");
+chk("it leaves the untagged list", t.untaggedCard(t.DB.txns).includes("setKind('big'"), false);
+t.setKind("u1", "bogus"); chk("an invalid tag is ignored", t.DB.txns.find(x => x.id === "u1").kind, undefined);
+t.setKind("nope", "want"); chk("an unknown id is ignored", true, true);
+chk("all tagged: card disappears", t.untaggedCard(t.DB.txns.map(x => ({ ...x, kind: "need" }))), "");
+console.log("--- on the Spend page and in the year review ---");
+t.setDB({ goals:{}, recurring:[], txns:[ tx("income",20000,"Salary","2026-10-01"), tx("expense",9000,"Rent","2026-10-02",{kind:"need"}), tx("expense",400,"Food","2026-10-05") ] });
+t.UI.listScope = "month"; let sv = t.viewList("expense", "x");
+chk("Spend page has the needs/wants card and the tag helper", sv.includes("Needs vs wants") && sv.includes("Tag your spending"), true);
+chk("Spend page keeps the category donut", sv.includes("Where your money went"), true);
+chk("Savings page does not get them", t.viewList("saving", "x").includes("Needs vs wants"), false);
+t.UI.reviewYear = "2026"; chk("year in review includes needs vs wants", t.viewReview().includes("Needs vs wants"), true);
+console.log("--- presets and recurring carry the tag ---");
+t.setDB({ goals:{ presets:[{ id:"pk", label:"Rent", amount:9000, type:"expense", category:"Rent", kind:"need" }, { id:"pn", label:"Movie", amount:300, type:"expense", category:"Entertainment" }] }, recurring:[], txns:[] });
+t.UI.formType = "expense"; els.fAmount = { value: "" }; els.fNote = { value: "" }; els.fCategory = { value: "Food", options: [], insertAdjacentHTML(){} };
+t.UI.kindTouched = false; t.UI.formKind = ""; t.applyPreset("pk");
+chk("a preset with a tag fills it in", [t.UI.formKind, t.UI.kindTouched], ["need", true]);
+t.UI.kindTouched = false; t.UI.formKind = ""; els.fCategory.value = "Entertainment"; t.applyPreset("pn");
+chk("a preset without a tag falls back to the suggestion", t.UI.formKind, "want");
+t.editPreset("pn"); els.presetLabel = { value: "Movie" }; els.presetAmount = { value: "300" }; els.presetType = { value: "expense" }; els.presetCategory = { value: "Entertainment" }; els.presetKind = { value: "want" }; els.presetError = { style:{}, textContent:"" };
+t.submitPreset(); chk("preset form saves the tag", t.DB.goals.presets.find(p => p.id === "pn").kind, "want");
+t.openRecurringForm(); t.setRecFormType("expense"); els.recAmount = { value: "500" }; els.recDay = { value: "5" }; els.recCategory = { value: "Utilities" }; els.recNote = { value: "WiFi" }; els.recKind = { value: "need" }; els.recError = { style:{}, textContent:"" }; els.recAccount = { value: "acc-bank" };
+t.submitRecurring(); const rk = t.DB.recurring[0];
+chk("recurring expense stores the tag", rk.kind, "need");
+t.logRecurring(rk.id, "2026-10"); chk("logging it creates a tagged expense", t.DB.txns[0].kind, "need");
+t.editRecurring(rk.id); chk("editing shows the saved tag", t.viewRecurring("2026-10").includes('value="need" selected'), true);
+els.recKind = { value: "" }; t.submitRecurring(); chk("clearing it on a recurring item works", t.DB.recurring[0].kind, "");
+t.openRecurringForm(); t.setRecFormType("income"); chk("income recurring has no need/want choice", t.viewRecurring("2026-10").includes('id="recKind"'), false); t.closeRecurringForm();
+console.log("--- CSV round trip keeps the tag ---");
+t.setDB({ goals:{}, recurring:[], txns:[] });
+t.csvStart("p.csv", 'date,type,category,amount,source,account,note,kind\n2026-10-01,expense,Rent,9000,,Bank,"Rent",need\n2026-10-02,expense,Food,300,,Bank,"Lunch",\n2026-10-03,income,Salary,100,,Bank,"Pay",need');
+chk("sheet mentions the tag column", t.viewCsvSheet().includes("Need / want tags"), true);
+t.csvImportDo();
+chk("expenses keep their tag; untagged and income get none", t.DB.txns.map(x => [x.note, x.kind]).sort((a, b) => a[0].localeCompare(b[0])), [["Lunch", undefined], ["Pay", undefined], ["Rent", "need"]]);
 
 console.log("\n" + passes + " passed, " + fails + " failed");
 process.exit(fails ? 1 : 0);
