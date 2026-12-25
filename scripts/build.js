@@ -3,6 +3,7 @@
 // 2. Writes dist/js/firebase-init.js with the Firebase config from environment variables, so it never touches git.
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 
 const ROOT = path.join(__dirname, "..");
 const KEYS = ["FIREBASE_API_KEY", "FIREBASE_AUTH_DOMAIN", "FIREBASE_PROJECT_ID", "FIREBASE_STORAGE_BUCKET", "FIREBASE_MESSAGING_SENDER_ID", "FIREBASE_APP_ID"];
@@ -23,8 +24,13 @@ KEYS.forEach((k) => { config = config.replace(`"__${k}__"`, () => JSON.stringify
 if (/"__FIREBASE_\w+__"/.test(config)) { console.error("firebase-init.template.js still has an unfilled placeholder."); process.exit(1); }
 fs.writeFileSync(path.join(out, "js", "firebase-init.js"), config);
 
-// The same id in the page and in version.json lets an open app notice that a newer version is online
-const build = (process.env.VERCEL_GIT_COMMIT_SHA || "local-" + Date.now()).replace(/[^\w-]/g, "").slice(0, 40);
+// The same id in the page and in version.json lets an open app notice that a newer version is online.
+// It is made from the app's own files, so a change to the README, tests or notes doesn't show the update message.
+const filesIn = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((f) => f.isDirectory() ? filesIn(path.join(dir, f.name)) : [path.join(dir, f.name)]);
+const hash = crypto.createHash("sha256");
+filesIn(out).map((f) => [path.relative(out, f).split(path.sep).join("/"), f]).sort((a, b) => (a[0] < b[0] ? -1 : 1))
+  .forEach(([name, f]) => { const data = fs.readFileSync(f); hash.update(name + "\0" + data.length + "\0").update(data); });
+const build = hash.digest("hex").slice(0, 16);
 const page = path.join(out, "index.html"), html = fs.readFileSync(page, "utf8"), stamped = html.replace('<meta name="build" content="dev" />', `<meta name="build" content="${build}" />`);
 if (stamped === html) { console.error("index.html has no build tag to fill in."); process.exit(1); }
 fs.writeFileSync(page, stamped);
