@@ -1,6 +1,6 @@
 // Network-first: you always get the newest files when online; the saved copy is used only when offline.
 // Only the app's own files and the Firebase library are kept. Your data never goes into this cache.
-const CACHE = "pennylog-v6";
+const CACHE = "pennylog-v7";
 const SDK = "https://www.gstatic.com/firebasejs/";
 const JS = ["theme", "core", "data", "sync", "ledger", "charts", "pages", "loans", "sheets", "auth", "review", "csv-import", "insights", "device", "extras", "quick-add", "split-category", "balance-check", "updates", "a11y", "actions", "main", "firebase-init"];
 const ASSETS = ["./", "./index.html", "./manifest.json", "./css/style.css", "./icons/icon-192.png", "./icons/icon-512.png",

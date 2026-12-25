@@ -412,7 +412,7 @@ console.log("--- O. About page, categories, pages ---");
 const about = t.viewAbout();
 chk("About: correct repo link", about.includes("github.com/naveen-yonko/Pennylogv2.1/issues/new"), true);
 chk("About: real contact email, no placeholder", about.includes("mailto:naveen2992005@gmail.com") && !about.includes("example.com"), true);
-chk("About: current version", about.includes("Version 4.1"), true);
+chk("About: current version", about.includes("Version 4.2"), true);
 t.setDB({ goals:{expenseCats:["Food","Other"]}, recurring:[], txns:[] });
 chk("existing users get the built-in 'Loan interest' category", t.DB.goals.expenseCats.includes("Loan interest"), true);
 t.deleteCategory("expense", t.DB.goals.expenseCats.indexOf("Loan interest"));
@@ -1561,7 +1561,8 @@ console.log("=== Speed and accessibility ===");
   });
   Object.entries(sheets).forEach(([name, h]) => { const m = h.match(/role="dialog" aria-modal="true" aria-labelledby="(\w+)"/); chk(name + " sheet is a titled dialog", !!m && h.includes(`<p id="${m[1]}"`), true); });
   t.UI.goalFormOpen = false; t.UI.presetFormOpen = false; t.UI.recurringOpen = false; t.UI.loanPay = null;
-  setTab("loans"); chk("the current tab is marked in the nav, sidebar and drawer", (root.innerHTML.match(/aria-current="page"/g) || []).length, 3);
+  setTab("expenses"); chk("the current tab is marked in the nav, sidebar and drawer", (root.innerHTML.match(/aria-current="page"/g) || []).length, 3);
+  setTab("loans"); chk("a page under More is marked in the sidebar and drawer", (root.innerHTML.match(/aria-current="page"/g) || []).length, 2);
   chk("charts have a text version", t.groupedBars([{ key: "2026-10", income: 5, spent: 3, saved: 1 }]).includes("Oct income \u20B95, spent \u20B93, saved \u20B91"), true);
   chk("a read-only row is not a button", [t.txnRow({ ...tx("expense", 1, "Food", "2026-10-01"), auto: true }, true).startsWith("<div"), t.txnRow(tx("expense", 1, "Food", "2026-10-01"), true).startsWith("<button")], [true, true]);
 
@@ -1574,7 +1575,7 @@ console.log("=== Speed and accessibility ===");
   [["light", light], ["dark", dark]].forEach(([name, v]) => {
     const low = [];
     const need = (f, b, min) => { if (ratio(v[f], v[b]) < min) low.push(f + " on " + b + " " + ratio(v[f], v[b]).toFixed(2)); };
-    ["ink", "ink-soft", "ink-faint", "income", "expense", "saving", "loan", "withdraw", "brass", "danger"].forEach(f => { need(f, "card", 4.5); need(f, "paper", 4.5); });
+    ["ink", "ink-soft", "ink-faint", "income", "expense", "saving", "loan", "withdraw", "brass", "plum", "danger"].forEach(f => { need(f, "card", 4.5); need(f, "paper", 4.5); });
     ["ink-soft", "ink-faint"].forEach(f => need(f, "brass-tint", 4.5));
     ["income", "expense", "saving", "loan", "withdraw", "brass"].forEach(f => need(f, f + "-tint", 4.5));
     need("field-line", "card", 3); need("field-line", "paper", 3); need("brass-solid", "cover-bg", 4.5);

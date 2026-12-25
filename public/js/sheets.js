@@ -67,7 +67,7 @@ function viewSheet() {
         <div id="partsWrap">${partsBlock(type)}</div>
         <p id="fError" role="alert" style="font-size:12px;color:var(--danger);margin:0;display:none"></p>
       </div>
-      <div class="flex-gap" style="margin-top:18px">
+      <div class="flex-gap sheet-foot">
         ${editingTxn
           ? `<button data-click="doDeleteTxn()" aria-label="Delete" class="btn-ghost" style="width:46px;flex:0 0 auto;color:var(--danger);display:flex;align-items:center;justify-content:center">${icon('trash',16)}</button>`
           : `<button data-click="closeSheet()" class="btn-ghost" style="flex:1">Cancel</button>`}

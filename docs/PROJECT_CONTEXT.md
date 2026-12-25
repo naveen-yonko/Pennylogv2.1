@@ -3,13 +3,13 @@
 **Read this first.** Keep it updated at the end of every piece of work (changelog + any new rule).
 
 ## Where we are right now (handoff summary, update every session)
-- **Current: v4.1** (Dec 2026): security and sync overhaul, new folders, and the features in the changelog.
+- **Current: v4.2** (Dec 2026): security and sync overhaul, new folders, and the features in the changelog.
 - **Checked in desktop Chrome** with the production headers and a fake Firebase. Not checked: real Firebase, a real phone, Safari.
 
 ## Quick start (every session)
 ```
 git clone https://github.com/naveen-yonko/Pennylogv2.1 && cd Pennylogv2.1
-node tests/tests.js   # 790 checks, no install needed; must end with "0 failed"
+node tests/tests.js   # 791 checks, no install needed; must end with "0 failed"
 ```
 
 ## What it is
@@ -53,7 +53,7 @@ PennyLog is a personal expense / income / savings / loan tracker for one person:
 - Rendering: `render()` rebuilds `#root.innerHTML` from state. Sheets (add entry, withdraw, transfer, accounts, loan form, loan pay) are overlays with **uncontrolled inputs**: read values in the submit handler. Never call `render()` on keystroke; for in-sheet changes mutate the DOM (see `setSheetType`, `refreshSheetExtras`, `togglePwVisible`).
 - `data-*` handlers must not embed user text in strings (an apostrophe breaks them). Pass **ids or list indexes** (`onBudgetChange(index, v)`, `renameCategory(type, idx, v)`).
 - **Dates are local time**: use `todayIso()/localIso()/monthKeyOffset()`. Never `toISOString()` for dates (UTC put IST entries on the wrong day).
-- Tabs: Home, Income, Spend, Savings, Loans, History, Goals, About. Bottom nav shows all but About; sidebar (desktop) and slide-in drawer (mobile) show all.
+- Tabs: Home, Income, Spend, Savings, Loans, History, Goals, About. The phone's bottom menu has Home, Spend, add, History and More; More opens the drawer with every page. The desktop sidebar shows all.
 
 ## Data model
 Transaction (`DB.txns`, newest first): `{ id, type, amount, category, date "YYYY-MM-DD", note, account?, source?, from?, to?, loanId?, kind?, recurringId?, recurringMonth?, splitId?, groupId? }`
@@ -97,6 +97,7 @@ Migration path: keep all storage behind `saveDB / normalizeDB / onAuthChange`, m
 - This repo is public: no secrets, keys, real transactions or personal details in code, notes, commits or screenshots.
 
 ## Changelog (newest first)
+- **4.2** **New look.** Phone: full-width pages, menu fixed at the bottom (Home, Spend, + , History, More), short header with the page name; the big header is only on Home and shows safe-to-spend. Computer: cards in two columns (`.wide` spans both), forms open in the middle. `catLook()` / `txnLook()` in `core.js` pick a category's icon and colour (your own categories match by words in the name); charts use the same colours. Expense amounts in lists are neutral, money in is coloured. Amounts use the system font, Georgia is for titles. The add form's buttons stay in view. Animations run only when a page or sheet opens (`.enter`), never on a redraw.
 - **4.1** **Update message** (`updates.js`): `scripts/build.js` writes one build id into `index.html` and `version.json`; the app compares them when opened, when you return to it and hourly, then offers "Update now". **What's new** card on Home, once per device and version: edit `NEWS` whenever `APP_VERSION` changes. "Check for updates" on About. Quick add button on Home.
 - **4.0** **Features:** quick add and pasted bank messages (`parseQuick`; only fills the form, the text is never stored), home-screen shortcuts (`#add-expense`, `#quick-add`, `#add-income`), split a bill with people, split a purchase across categories, balance check, frequent entries, total monthly budget, month-end forecast, automatic recurring entries, skip a month, edit withdrawals, delete account. **Sync:** three-way merge replaces last-write-wins. **Security:** input cleaning, strict content policy, PBKDF2 PIN, account isolation, CSV formula protection, stricter rules file. **Money fixes:** paise rounding, waived interest, year-in-review savings rate, stale fields after a type change. **Speed:** History with 6,000 entries went from 673 to 17 ms. **Folders:** `public/`, `firebase/`, `scripts/`, `tests/`, `docs/`; `app.js` split into the files above.
 - **3.2** **Needs vs wants**: an expense can carry `kind: "need" | "want"` (anything else = untagged; cleared edits store `""`). Add/edit sheet has a Need/Want toggle (`kindBlock`, `UI.formKind`, `UI.kindTouched`) pre-filled by `suggestKind()` from the last tagged expense in that category, else `KIND_DEFAULTS` (Rent/Utilities/Health/Transport = need, Shopping/Entertainment = want) until the user picks. Presets and recurring expenses can carry a tag (logging a recurring item copies it). Rows show a Need/Want pill. Spend page: "Needs vs wants" card (stacked bar, rupee + % per group, comparison with income against the 50/30 rule of thumb), "Tag your spending" helper (biggest untagged first, one-tap Need/Want via `setKind`), and a 6-month stacked chart; Year in review has the card too. Auto "Previous balance" rows are excluded from these totals. CSV export gets a trailing `kind` column and the importer reads it (own export round-trips).
