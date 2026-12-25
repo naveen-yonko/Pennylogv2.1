@@ -1,8 +1,8 @@
 // Network-first: you always get the newest files when online; the saved copy is used only when offline.
 // Only the app's own files and the Firebase library are kept. Your data never goes into this cache.
-const CACHE = "pennylog-v5";
+const CACHE = "pennylog-v6";
 const SDK = "https://www.gstatic.com/firebasejs/";
-const JS = ["theme", "core", "data", "sync", "ledger", "charts", "pages", "loans", "sheets", "auth", "review", "csv-import", "insights", "device", "extras", "quick-add", "split-category", "balance-check", "a11y", "actions", "main", "firebase-init"];
+const JS = ["theme", "core", "data", "sync", "ledger", "charts", "pages", "loans", "sheets", "auth", "review", "csv-import", "insights", "device", "extras", "quick-add", "split-category", "balance-check", "updates", "a11y", "actions", "main", "firebase-init"];
 const ASSETS = ["./", "./index.html", "./manifest.json", "./css/style.css", "./icons/icon-192.png", "./icons/icon-512.png",
   ...JS.map((f) => "./js/" + f + ".js"),
   ...["app", "auth", "firestore"].map((f) => SDK + "10.13.0/firebase-" + f + ".js")];
@@ -21,6 +21,7 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const req = e.request, url = new URL(req.url);
   const own = url.origin === self.location.origin && !url.pathname.startsWith("/__/"); // /__/ = Firebase sign-in pages
+  if (own && url.pathname.endsWith("/version.json")) return; // the update check must always ask the server
   if (req.method !== "GET" || !(own || req.url.startsWith(SDK))) return; // everything else goes straight to the network
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);

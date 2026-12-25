@@ -3,13 +3,13 @@
 **Read this first.** Keep it updated at the end of every piece of work (changelog + any new rule).
 
 ## Where we are right now (handoff summary, update every session)
-- **Current: v4.0** (Dec 2026): security and sync overhaul, new folders, and the features in the changelog.
+- **Current: v4.1** (Dec 2026): security and sync overhaul, new folders, and the features in the changelog.
 - **Checked in desktop Chrome** with the production headers and a fake Firebase. Not checked: real Firebase, a real phone, Safari.
 
 ## Quick start (every session)
 ```
 git clone https://github.com/naveen-yonko/Pennylogv2.1 && cd Pennylogv2.1
-node tests/tests.js   # 787 checks, no install needed; must end with "0 failed"
+node tests/tests.js   # 790 checks, no install needed; must end with "0 failed"
 ```
 
 ## What it is
@@ -30,6 +30,7 @@ PennyLog is a personal expense / income / savings / loan tracker for one person:
 | `public/js/pages.js, sheets.js, charts.js, review.js, auth.js, device.js` | views; `device.js` also has the PIN and theme |
 | `public/js/extras.js` | split with people, frequent entries, total budget, forecast |
 | `public/js/quick-add.js, split-category.js, balance-check.js` | one feature each |
+| `public/js/updates.js` | new-version message and the What's new card |
 | `public/js/csv-import.js, a11y.js, actions.js` | bank import; focus and keyboard; what buttons do |
 | `public/js/main.js` | `render()`, the `ACTIONS` allowlist, start-up. Loaded last |
 | `public/sw.js` | service worker, network-first; its `JS` list must match the page (tested). Raise the cache name when files change |
@@ -96,6 +97,7 @@ Migration path: keep all storage behind `saveDB / normalizeDB / onAuthChange`, m
 - This repo is public: no secrets, keys, real transactions or personal details in code, notes, commits or screenshots.
 
 ## Changelog (newest first)
+- **4.1** **Update message** (`updates.js`): `scripts/build.js` writes one build id into `index.html` and `version.json`; the app compares them when opened, when you return to it and hourly, then offers "Update now". **What's new** card on Home, once per device and version: edit `NEWS` whenever `APP_VERSION` changes. "Check for updates" on About. Quick add button on Home.
 - **4.0** **Features:** quick add and pasted bank messages (`parseQuick`; only fills the form, the text is never stored), home-screen shortcuts (`#add-expense`, `#quick-add`, `#add-income`), split a bill with people, split a purchase across categories, balance check, frequent entries, total monthly budget, month-end forecast, automatic recurring entries, skip a month, edit withdrawals, delete account. **Sync:** three-way merge replaces last-write-wins. **Security:** input cleaning, strict content policy, PBKDF2 PIN, account isolation, CSV formula protection, stricter rules file. **Money fixes:** paise rounding, waived interest, year-in-review savings rate, stale fields after a type change. **Speed:** History with 6,000 entries went from 673 to 17 ms. **Folders:** `public/`, `firebase/`, `scripts/`, `tests/`, `docs/`; `app.js` split into the files above.
 - **3.2** **Needs vs wants**: an expense can carry `kind: "need" | "want"` (anything else = untagged; cleared edits store `""`). Add/edit sheet has a Need/Want toggle (`kindBlock`, `UI.formKind`, `UI.kindTouched`) pre-filled by `suggestKind()` from the last tagged expense in that category, else `KIND_DEFAULTS` (Rent/Utilities/Health/Transport = need, Shopping/Entertainment = want) until the user picks. Presets and recurring expenses can carry a tag (logging a recurring item copies it). Rows show a Need/Want pill. Spend page: "Needs vs wants" card (stacked bar, rupee + % per group, comparison with income against the 50/30 rule of thumb), "Tag your spending" helper (biggest untagged first, one-tap Need/Want via `setKind`), and a 6-month stacked chart; Year in review has the card too. Auto "Previous balance" rows are excluded from these totals. CSV export gets a trailing `kind` column and the importer reads it (own export round-trips).
 - **3.1** **People view** (Loans > "People" chip): `loanPeople()` groups loans by `personKey(lender)` (case/space-insensitive), shows owed-to-you / you-owe totals, a net status per person, and expands (`UI.personOpen`) to that person's open loan cards and closed loans. **CSV bank-statement import** (Goals > "Import bank statement (CSV)"): `parseCsv` (quotes, BOM, `, ; tab |`), header-row and column guessing, three amount modes (one signed column / debit+credit / amount+type, incl. PennyLog's own export), date formats d/m/y or m/d/y, optional keyword category guessing (`CSV_KEYWORDS`), choice of account, preview with per-row tick boxes, one-to-one duplicate detection (same date + type + amount as an existing entry; ticked off by default), 3 MB file cap and a guard against the ~1 MiB Firestore document limit, whole import is one Undo. Only income/expense rows import; transfers and loan rows are skipped with a reason. State lives in the global `CSV`, the sheet in `viewCsvSheet()`. **Year in review** (History > "Year in review", `UI.tab = "review"`, not in the nav): totals, savings rate, 12-month bars, best / toughest / highest-spend month, average spend, biggest income, category donut, top 5 expenses, year chips. `groupedBars` bar width now adapts to the number of months.

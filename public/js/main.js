@@ -127,6 +127,7 @@ function renderPage() {
    Only the functions listed here can be called, and only with plain values: 'text', a number, this, this.value, this.checked.
    An empty data-click="" stops the click there (used on sheets, so a tap inside doesn't reach the backdrop). */
 const ACTIONS = {
+  updateNow, updateLater, checkUpdateTapped, closeNews, openQuickAdd,
   applyQuick, deletePurchase, openBalanceCheck, closeBalanceCheck, updateBalanceGap, submitBalanceCheck, toggleParts, updateParts, addPart, removePart, onAmountInput, onCategoryChange,
   addAccount, addCategory, addSplitPerson, applyFrequent, applyPreset, changePin, clearAllData, clearHistFilters, closeAccounts, 
   closeGoalForm, closeLoanForm, closeLoanPay, closeMobileMenu, closePresetForm, closeRecurringForm, closeSheet, closeTransfer, closeWithdraw, 
