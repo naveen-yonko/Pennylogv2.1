@@ -98,3 +98,7 @@ To sign in locally, first copy `firebase/firebase-init.template.js` to `public/j
 | `docs/PROJECT_CONTEXT.md` | How the app works, its money rules, and the changelog |
 
 Bug reports and suggestions are welcome in [Issues](https://github.com/naveen-yonko/Pennylogv2.1/issues). For code changes, read the project notes first and make sure `npm test` passes.
+
+## Licence
+
+[MIT](LICENSE). You can use, change and share this code, as long as you keep the copyright notice.
