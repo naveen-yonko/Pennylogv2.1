@@ -8,7 +8,7 @@ function renderDrawerOnly() {
   const drawer = document.querySelector(".drawer");
   if (backdrop) backdrop.classList.toggle("open", UI.mobileMenuOpen);
   if (drawer) drawer.classList.toggle("open", UI.mobileMenuOpen);
-  const menuBtn = document.querySelector(".menu-btn");
+  const menuBtn = document.querySelector(".navitem[aria-expanded]");
   if (menuBtn) menuBtn.setAttribute("aria-expanded", String(UI.mobileMenuOpen));
   if (UI.mobileMenuOpen) focusEl(drawer && drawer.querySelector("button")); else if (drawer && drawer.contains(document.activeElement)) focusEl(menuBtn);
 }

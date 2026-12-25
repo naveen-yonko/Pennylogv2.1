@@ -17,7 +17,7 @@ const LOCKED_CATS = { expense: ["Other", LOAN_INTEREST_CATEGORY], income: ["Sala
 const CATS_INCOME = ["Salary","Freelance","Bonus","Interest","Gift","Other"];
 const TAX_80C_LIMIT = 150000;
 const GITHUB_REPO = "https://github.com/naveen-yonko/Pennylogv2.1";
-const APP_VERSION = "4.1";
+const APP_VERSION = "4.2";
 const CONTACT_EMAIL = "naveen2992005@gmail.com"; // shown on the About page
 
 const TYPE_META = {
@@ -59,6 +59,14 @@ const ICONS = {
   accounts: '<rect x="3.5" y="6.5" width="17" height="12" rx="2"/><path d="M3.5 10.5h17"/><path d="M15.5 14.5h2"/>',
   tag: '<path d="M3.5 12.5V5.5a2 2 0 0 1 2-2h7l8 8-9 9-8-8Z"/><circle cx="8.5" cy="8.5" r="1.1"/>',
   bolt: '<path d="M13 3.5 5.5 13.5H11L10 20.5l7.5-10H12L13 3.5Z"/>',
+  food: '<path d="M7 3.5v6a2 2 0 0 0 2 2v9M5 3.5v5M9 3.5v5M11 3.5v6a2 2 0 0 1-2 2"/><path d="M16.5 20.5v-7h-2V8c0-2.6 1-4.2 2-4.5z"/>',
+  bus: '<rect x="4.5" y="4" width="15" height="13" rx="2.5"/><path d="M4.5 11.5h15"/><path d="M7.5 17v2.5M16.5 17v2.5"/><circle cx="8" cy="14.3" r=".6" fill="currentColor"/><circle cx="16" cy="14.3" r=".6" fill="currentColor"/>',
+  bag: '<path d="M5.5 8h13l1 12h-15z"/><path d="M8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5"/>',
+  heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.5 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"/>',
+  film: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M10 9.2v5.6l4.6-2.8z"/>',
+  book: '<path d="M12 6.5C10 5 7 4.6 4 5v13c3-.4 6 0 8 1.5 2-1.5 5-1.9 8-1.5V5c-3-.4-6 0-8 1.5Z"/><path d="M12 6.5v13"/>',
+  gift: '<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M4 13h16M12 9v11"/><path d="M12 9C9 9 7.5 7.700 8 6c.6-1.900 3.500-1.200 4 3 .5-4.200 3.400-4.900 4-3 .5 1.700-1 3-4 3Z"/>',
+  work: '<rect x="3.5" y="8" width="17" height="11.500" rx="2"/><path d="M9 8V6a1.500 1.500 0 0 1 1.500-1.500h3A1.500 1.500 0 0 1 15 6v2M3.500 13h17"/>',
   rupee: '<path d="M7.5 6h9M7.5 10h9"/><path d="M10 6c4.5 0 5.5 2 5.5 4S14 14 10 14l5.5 5"/>',
 };
 function icon(name, size) {
@@ -66,6 +74,25 @@ function icon(name, size) {
   return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
 }
 function catIcon(type) { return (type === "borrow" || type === "repay" || type === "lend" || type === "collect") ? "rupee" : type === "transfer" ? "transfer" : (type === "income" || type === "withdrawal") ? "income" : type === "saving" ? "sprout" : "expense"; }
+// Picture and colour for a category. Your own categories are matched by the words in their name.
+const CAT_LOOKS = [
+  [/^food$|grocer|snack|lunch|dinner|coffee|tea|restaurant|dining/i, "food", "brass"],
+  [/transport|travel|fuel|petrol|bus|train|auto|cab|bike|car\b/i, "bus", "loan"],
+  [/^rent$|house|home|hostel|\bpg\b/i, "home", "expense"],
+  [/utilit|bill|electric|internet|phone|mobile|recharge|water|gas/i, "bolt", "withdraw"],
+  [/shop|cloth|gadget|amazon/i, "bag", "plum"],
+  [/health|medic|doctor|gym|fitness/i, "heart", "saving"],
+  [/entertain|movie|game|subscription|music|\bfun\b/i, "film", "income"],
+  [/educat|book|course|college|school|fees|exam/i, "book", "loan"],
+  [/gift|donat|charity/i, "gift", "plum"],
+  [/interest|loan|emi\b/i, "rupee", "loan"],
+];
+function catLook(name) { const l = CAT_LOOKS.find(([re]) => re.test(name || "")); return l ? { icon: l[1], color: "var(--" + l[2] + ")" } : null; }
+function txnLook(t) {
+  if (t.type === "expense" && !t.auto) return catLook(t.category) || { icon: "tag", color: "var(--ink-soft)" };
+  if (t.type === "income") return { icon: /salary|freelance|bonus|stipend/i.test(t.category) ? "work" : /gift/i.test(t.category) ? "gift" : "income", color: "var(--income)" };
+  return { icon: catIcon(t.type), color: TYPE_META[t.type].color };
+}
 // Savings categories = built-ins + your own goals + any older category still used by past entries
 function savingCategories() {
   const names = [...CATS_SAVING_BASE];

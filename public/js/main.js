@@ -1,10 +1,12 @@
 // Draws the page, connects buttons to actions, starts the app.
 
 /* ==================== master render ==================== */
+let shownTab = null;
 function render() {
   renderLater = false;
   const focus = captureFocus();
   RC = {}; // results shared while this one page is being built
+  const sheets = document.querySelectorAll(".sheet").length;
   try { renderPage(); }
   catch (e) {
     if (window.PENNYLOG_TEST) throw e;
@@ -15,6 +17,10 @@ function render() {
       <button class="btn-ghost" style="width:100%;margin-bottom:8px" data-click="goHome()">Go to Home</button>
       <button class="btn-ghost" style="width:100%" data-click="resetThisDevice()">Reset this device</button></div></div>`;
   } finally { RC = null; }
+  // Movement only when something really opens, not on every redraw
+  const now = document.querySelectorAll(".sheet-backdrop");
+  if (now.length > sheets) now[now.length - 1].classList.add("enter");
+  if (shownTab !== UI.tab) { const c = document.querySelector(".content"); if (c) { c.classList.add("enter"); shownTab = UI.tab; } }
   restoreFocus(focus);
   openShortcut();
 }
@@ -60,30 +66,40 @@ function renderPage() {
   else if (UI.tab==="review") body = viewReview();
   else if (UI.tab==="about") body = viewAbout();
 
-  const navHtml = tabs.filter(t => t[0] !== "about").map(([k,ic,label]) => `<button class="navitem ${UI.tab===k?'active':''}" ${UI.tab===k?'aria-current="page"':''} data-click="setTab('${k}')">${icon(ic,17)}<span>${label}</span><span class="dot"></span></button>`).join("");
-  const sidebarHtml = tabs.map(([k,ic,label]) => `<button class="sidebar-item ${UI.tab===k?'active':''}" ${UI.tab===k?'aria-current="page"':''} data-click="setTab('${k}')">${icon(ic,18)}<span>${label}</span></button>`).join("");
-  const drawerNavHtml = tabs.map(([k,ic,label]) => `<button class="sidebar-item ${UI.tab===k?'active':''}" ${UI.tab===k?'aria-current="page"':''} data-click="setTab('${k}'); closeMobileMenu();">${icon(ic,18)}<span>${label}</span></button>`).join("");
+  // Phone menu: the three everyday places, a big add button, and More (opens the side menu) for the rest
+  const here = UI.tab === "review" ? "history" : UI.tab, addType = here === "income" ? "income" : here === "savings" ? "saving" : "expense";
+  const navItem = ([k,ic,label]) => `<button class="navitem ${here===k?'active':''}" ${here===k?'aria-current="page"':''} data-click="setTab('${k}')">${icon(ic,21)}<span>${label}</span></button>`;
+  const byKey = (k) => tabs.find(t => t[0] === k), inBar = ["home","expenses","history"];
+  const navHtml = navItem(byKey("home")) + navItem(byKey("expenses"))
+    + `<button class="nav-add" data-click="openForm('${addType}')" aria-label="Add ${addType}">${icon("plus",24)}</button>`
+    + navItem(byKey("history"))
+    + `<button class="navitem ${inBar.includes(here)?'':'active'}" data-click="openMobileMenu()" aria-label="More pages" aria-expanded="${!!UI.mobileMenuOpen}">${icon("menu",21)}<span>More</span></button>`;
+  const sidebarHtml = tabs.map(([k,ic,label]) => `<button class="sidebar-item ${here===k?'active':''}" ${here===k?'aria-current="page"':''} data-click="setTab('${k}')">${icon(ic,18)}<span>${label}</span></button>`).join("");
+  const drawerNavHtml = tabs.map(([k,ic,label]) => `<button class="sidebar-item ${here===k?'active':''}" ${here===k?'aria-current="page"':''} data-click="setTab('${k}'); closeMobileMenu();">${icon(ic,18)}<span>${label}</span></button>`).join("");
 
 
-  const appHtml = `
-    <div class="app">
-      <div class="cover">
-        <button class="menu-btn" data-click="openMobileMenu()" aria-label="Open menu" aria-expanded="${UI.mobileMenuOpen}">${icon('menu',18)}</button>
+  const sync = `<div class="sync-chip"><span class="sync-dot" style="background:${syncColor()}"></span>${esc(syncLabel())}</div>`;
+  const cover = UI.tab === "home" ? `<div class="cover">
         <div class="cover-top">
           <div>
-            <p class="cover-label">Cash in hand</p>
+            <p class="cover-label" role="heading" aria-level="1">Cash in hand</p>
             <p class="cover-amt">${fmtINR(stats.cashInHand)}</p>
-            <div class="sync-chip"><span class="sync-dot" style="background:${syncColor()}"></span>${esc(syncLabel())}</div>
+            ${sync}
           </div>
           ${sparkline(stats.days)}
         </div>
         <div class="cover-sub">
-          <p><span class="l">Total income</span><span class="v">${fmtINR(stats.totalIncome)}</span></p>
-          <p><span class="l">Saved / invested</span><span class="v" style="color:#8FCBA6">${fmtINR(stats.totalSaving)}</span></p>
+          <p><span class="l">Safe to spend a day</span><span class="v">${fmtINR(safeToSpend(stats).perDay)}</span></p>
+          <p><span class="l">Saved so far</span><span class="v" style="color:#8FCBA6">${fmtINR(stats.totalSaving)}</span></p>
         </div>
-        <div class="cover-rule"></div>
-      </div>
-      <div class="content" role="main" tabindex="-1">${body}<div style="height:10px"></div></div>
+      </div>` : `<div class="cover slim">
+        <div style="min-width:0"><p class="cover-title" role="heading" aria-level="1">${UI.tab === "review" ? "Year in review" : byKey(UI.tab)[2]}</p>${sync}</div>
+        <div class="cover-side"><p class="cover-label">Cash in hand</p><p class="cover-amt">${fmtINR(stats.cashInHand)}</p></div>
+      </div>`;
+  const appHtml = `
+    <div class="app">
+      ${cover}
+      <div class="content tab-${UI.tab}" role="main" tabindex="-1">${body}<div style="height:10px"></div></div>
       <div class="navbar" role="navigation" aria-label="Main">${navHtml}</div>
     </div>`;
 
@@ -91,6 +107,7 @@ function renderPage() {
     <div class="shell with-sidebar">
       <div class="sidebar desktop-sidebar">
         <div class="sidebar-brand"><img src="icons/icon-192.png" alt="PennyLog"/><span class="name">PennyLog</span></div>
+        <button class="btn-primary sidebar-add" data-click="openForm('${addType}')">${icon("plus",17)} Add ${addType}</button>
         <div class="sidebar-nav" role="navigation" aria-label="Main">${sidebarHtml}</div>
         <div class="sidebar-foot">
           <p style="margin:0 0 8px;word-break:break-all">${esc(AUTH.user.email)}</p>

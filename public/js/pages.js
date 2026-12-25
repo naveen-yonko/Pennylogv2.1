@@ -7,14 +7,20 @@ function viewHome(stats) {
   const maxCat = topCats.length ? topCats[0][1] : 1;
   const due = dueRecurring(stats.thisMonth);
 
-  let html = `<div style="display:flex;gap:6px;margin-bottom:14px">
+  let html = `<div class="wide" style="display:flex;gap:8px;margin-bottom:12px">
     <button class="quickbtn" data-click="openForm('income')"><span class="badge" style="background:var(--income-tint);color:var(--income)">${icon('plus',15)}</span>Income</button>
     <button class="quickbtn" data-click="openForm('expense')"><span class="badge" style="background:var(--expense-tint);color:var(--expense)">${icon('expense',15)}</span>Expense</button>
     <button class="quickbtn" data-click="openForm('saving')"><span class="badge" style="background:var(--saving-tint);color:var(--saving)">${icon('sprout',15)}</span>Saving</button>
     <button class="quickbtn" data-click="openWithdraw()"><span class="badge" style="background:var(--withdraw-tint);color:var(--withdraw)">${icon('download',15)}</span>Withdraw</button>
   </div>`;
-  html += `<button class="quick-open" data-click="openQuickAdd()">${icon('plus',15)}<span>Type \u201cchai 20\u201d or paste a bank message</span></button>`;
+  html += `<button class="quick-open wide" data-click="openQuickAdd()">${icon('plus',15)}<span>Type \u201cchai 20\u201d or paste a bank message</span></button>`;
   html += newsCard();
+  html += `<div class="wide metric-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px">
+    ${metricCard("Income this month", stats.monthIncome)}
+    ${metricCard("Spent this month", stats.monthExpense, { delta: stats.expenseDelta, deltaGood: "down" })}
+    ${metricCard("Saved this month", stats.monthSaving, { delta: stats.savingDelta, deltaGood: "up", note: stats.monthWithdrawn > 0 ? `${fmtINR(stats.monthWithdrawn)} withdrawn` : "" })}
+    ${metricCard("Left over", stats.leftover, { highlight: true, note: stats.monthClearance > 0 ? `After clearing ${fmtINR(stats.monthClearance)} from last month` : (stats.openingCarry > 0 ? `Incl. ${fmtINR(stats.openingCarry)} brought forward` : "") })}
+  </div>`;
   html += budgetAlertsCard(stats);
 
   if (due.length) {
@@ -29,12 +35,6 @@ function viewHome(stats) {
     html += `</div>`;
   }
 
-  html += `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px">
-    ${metricCard("Income this month", stats.monthIncome)}
-    ${metricCard("Spent this month", stats.monthExpense, { delta: stats.expenseDelta, deltaGood: "down" })}
-    ${metricCard("Saved this month", stats.monthSaving, { delta: stats.savingDelta, deltaGood: "up", note: stats.monthWithdrawn > 0 ? `${fmtINR(stats.monthWithdrawn)} withdrawn` : "" })}
-    ${metricCard("Left over", stats.leftover, { highlight: true, note: stats.monthClearance > 0 ? `After clearing ${fmtINR(stats.monthClearance)} from last month` : (stats.openingCarry > 0 ? `Incl. ${fmtINR(stats.openingCarry)} brought forward` : "") })}
-  </div>`;
 
   html += homeAccountsCard(stats);
   html += homeLoansCard(stats);
@@ -49,7 +49,7 @@ function viewHome(stats) {
     html += `<div class="card">${sectionLabel("Top spending this month")}<div style="display:flex;flex-direction:column;gap:11px">`;
     topCats.forEach(([cat,amt]) => {
       html += `<div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span style="color:var(--ink-soft)">${esc(cat)}</span><span class="num" style="font-weight:700">${fmtINR(amt)}</span></div>
-        <div class="track"><div class="fill" style="width:${(amt/maxCat)*100}%;background:var(--expense)"></div></div></div>`;
+        <div class="track"><div class="fill" style="width:${(amt/maxCat)*100}%;background:${(catLook(cat) || {}).color || "var(--ink-soft)"}"></div></div></div>`;
     });
     html += `</div></div>`;
   }
@@ -98,7 +98,7 @@ function reconcileCard(stats) {
 }
 
 // "Safe to spend": what's left after bills you still have to pay this month, spread over the days remaining
-function safeToSpendCard(stats) {
+function safeToSpend(stats) {
   const now = new Date();
   const daysInMonth = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
   const daysLeft = daysInMonth - now.getDate() + 1;
@@ -107,6 +107,10 @@ function safeToSpendCard(stats) {
   const loanDue = openLoans().reduce((sum, o) => sum + o.s.interestDue, 0); // interest you owe (not interest owed to you)
   const pendingAll = pendingOut + loanDue; // recurring bills + loan interest you already owe
   const safe = round2(stats.leftover - pendingAll);
+  return { safe, daysLeft, pendingAll, perDay: Math.max(0, Math.floor(safe / daysLeft)) };
+}
+function safeToSpendCard(stats) {
+  const { safe, daysLeft, pendingAll } = safeToSpend(stats);
   const rate = stats.monthIncome > 0 ? Math.round((stats.monthSavingFromCash / stats.monthIncome) * 100) : null; // saved out of income
   let main;
   if (safe >= 0) main = `<span class="num" style="font-size:20px;font-weight:700">${fmtINR(Math.floor(safe / daysLeft))}</span><span style="font-size:12px;color:var(--ink-soft)"> per day for the next ${daysLeft} day${daysLeft===1?"":"s"}</span>`;
@@ -194,7 +198,7 @@ function quickChips(type) {
 }
 function addPageButton(type, label) {
   const meta = TYPE_META[type];
-  return `<button class="btn-primary" style="margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:8px;background:${meta.color}" data-click="openForm('${type}')">${icon('plus',15)} ${esc(label)}</button>`;
+  return `<button class="btn-primary page-add" style="margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:8px;background:${meta.color}" data-click="openForm('${type}')">${icon('plus',15)} ${esc(label)}</button>`;
 }
 function scopeChips() {
   const on = (k) => UI.listScope === k ? "on" : "";
