@@ -193,7 +193,7 @@ label.fl { font-size: 11.5px; color: var(--ink-soft); margin: 0 0 5px; display: 
 .stmt .r { text-align: right; white-space: nowrap; }
 .stmt small { color: #555; }
 @media print {
-  #root, .lock-screen, .toast { display: none !important; }
+  #root, .lock-screen, .toast, .update-bar { display: none !important; }
   #printArea { display: block !important; }
   html, body { background: #fff !important; padding: 0 !important; }
 }
@@ -241,3 +241,11 @@ button { min-height: 24px; }
 
 /* ---------- quick add ---------- */
 .quick-add { display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.quick-open { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 44px; margin-bottom: 14px; padding: 11px 14px; background: var(--card); color: var(--ink-soft); border: 1px dashed var(--line-strong); border-radius: 12px; font-size: 13.5px; font-family: inherit; text-align: left; cursor: pointer; }
+
+/* ---------- new version message ---------- */
+.update-bar { display: none; }
+.update-bar.show { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; position: fixed; z-index: 160; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: min(560px, calc(100vw - 24px)); box-sizing: border-box; padding: 12px 14px; border-radius: 14px; background: var(--cover-bg); color: var(--on-dark); border: 1px solid var(--brass-solid); box-shadow: 0 6px 20px rgba(0,0,0,0.3); font-size: 13px; line-height: 1.45; }
+.update-btns { display: flex; gap: 8px; margin-left: auto; }
+.update-btns button { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--brass-solid); background: var(--brass-solid); color: var(--cover-bg); font: inherit; font-weight: 700; cursor: pointer; }
+.update-btns .later { background: none; color: var(--on-dark); border-color: transparent; font-weight: 500; }

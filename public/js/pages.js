@@ -13,6 +13,8 @@ function viewHome(stats) {
     <button class="quickbtn" data-click="openForm('saving')"><span class="badge" style="background:var(--saving-tint);color:var(--saving)">${icon('sprout',15)}</span>Saving</button>
     <button class="quickbtn" data-click="openWithdraw()"><span class="badge" style="background:var(--withdraw-tint);color:var(--withdraw)">${icon('download',15)}</span>Withdraw</button>
   </div>`;
+  html += `<button class="quick-open" data-click="openQuickAdd()">${icon('plus',15)}<span>Type \u201cchai 20\u201d or paste a bank message</span></button>`;
+  html += newsCard();
   html += budgetAlertsCard(stats);
 
   if (due.length) {
@@ -604,6 +606,8 @@ function viewAbout() {
       <img src="icons/icon-192.png" class="about-logo" style="margin:0 auto 14px" alt="PennyLog"/>
       <p style="font-family:Georgia,serif;font-size:19px;font-weight:700;margin:0 0 4px">PennyLog</p>
       <p class="muted" style="margin:0">Version ${APP_VERSION} &middot; a personal expense, savings &amp; loan tracker</p>
+      <button class="btn-ghost" style="margin-top:14px;padding:9px 16px;font-size:13px" data-click="checkUpdateTapped()">Check for updates</button>
+      <p id="updateMsg" role="status" class="muted" style="margin:8px 0 0"></p>
     </div>
     <div class="card">
       ${sectionLabel("Support")}
