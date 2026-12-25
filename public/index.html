@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>PennyLog — Expense Tracker</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/style.css" />
+<meta name="theme-color" content="#1C1B19" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="PennyLog" />
+</head>
+<body>
+<div id="root"><noscript>PennyLog needs JavaScript to run.</noscript></div>
+<div id="printArea"></div>
+<div id="toast" class="toast"></div>
+
+<!-- Order matters: each file uses the ones above it. sw.js keeps the same list for offline use. -->
+<script src="js/core.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/ledger.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/loans.js"></script>
+<script src="js/sheets.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/review.js"></script>
+<script src="js/csv-import.js"></script>
+<script src="js/insights.js"></script>
+<script src="js/device.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/quick-add.js"></script>
+<script src="js/split-category.js"></script>
+<script src="js/balance-check.js"></script>
+<script src="js/a11y.js"></script>
+<script src="js/actions.js"></script>
+<script src="js/main.js"></script>
+<script type="module" src="js/firebase-init.js"></script>
+</body>
+</html>

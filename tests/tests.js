@@ -1,5 +1,5 @@
-// PennyLog regression tests. Run:  node tests.js   (no install needed; it stubs the browser)
-// It loads app.js, pretends today is 12 Oct 2026, and checks the money logic and every page.
+// PennyLog regression tests. Run:  npm test   (no install needed; it stubs the browser)
+// It loads the files in public/js, pretends today is 12 Oct 2026, and checks the money logic and every page.
 const fs = require("fs");
 const path = require("path");
 const store = {};
@@ -10,14 +10,18 @@ const els = {};
 const mk = (v = "") => ({ value: v, style: {}, textContent: "", innerHTML: "", options: [], insertAdjacentHTML() {}, classList: { add() {}, remove() {} } });
 global.document = { getElementById: (id) => els[id] || (id === "root" ? root : mk()), querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, createElement: () => ({}), body: {} };
 global.window = global; global.window.scrollTo = () => {};
-global.navigator = {};
+global.navigator = {}; global.PENNYLOG_TEST = true; // render() re-throws instead of showing its recovery page
 let CONFIRM = true; global.confirm = () => CONFIRM;
 let PROMPT = "DELETE"; global.prompt = () => PROMPT;
 let lastAlert = ""; global.alert = (m) => { lastAlert = m; };
 const RealDate = Date;
 global.Date = class extends RealDate { constructor(...a) { if (a.length) super(...a); else super("2026-10-12T11:00:00"); } static now() { return new RealDate("2026-10-12T11:00:00").getTime(); } };
-eval(fs.readFileSync(path.join(__dirname, "app.js"), "utf8") + `
-;global.__t = { get DB(){return DB;}, setDB:(d)=>{DB=normalizeDB(d);}, UI, AUTH, computeStats, buildLedger, viewHome, viewHistory, viewList, viewIncome, viewGoals, viewSheet, viewTransferSheet, viewAccountsSheet, viewCategoriesCard, viewPresetsCard, viewAbout, viewLoans, viewLoanSheet, viewLoanPaySheet, homeLoansCard, safeToSpendCard, reconcileCard, render, accountBalances, openingTotal, acctName, savingCategories, catsFor, submitSheet, submitTransfer, openTransfer, openForm, openEdit, applyPreset, setSheetType, setSheetSource, submitPreset, deletePreset, addCategory, renameCategory, deleteCategory, addAccount, renameAccount, setAccountBalance, deleteAccount, makeDefaultAccount, setAccountCredit, logRecurring, doLogRecurring, exportCsv, onBudgetChange, submitWithdraw, viewWithdrawSheet, normalizeDB, txnRow, quickChips, setCatTab, viewTxns, submitGoal, renameGoal, deleteGoal, setGoalField, goalNameTaken, monthsUntil, goalCaption, loanStats, loanSuggestions, loanById, addMonthsIso, refreshLoanStatus, submitLoan, submitLoanPay, openLoanPay, undoLoanTxn, deleteLoan, overdrawMessage, updateCloseTotal, toggleLoanActivity, doSignOut, openLoans, openDebts, openLends, isLend, setLoanView, openLoanForm, doGoogleSignIn, friendlyAuthError, resetThisDevice, viewAuth, clearAllData, buildBackup, restoreFromText, fmtINR, inRange, fyRange, round2, histMatch, histResultsHtml, histActive, onHistFilter, clearHistFilters, statementHtml, printStatement, categoryBreakdownCard, incomeSpendCard, chartMonthsData, hasPin, get LOCK(){return LOCK;}, pinPress, pinBack, startSetPin, changePin, removePin, lockNow, pinCancel, setAutoLock, checkPin, viewLockScreen, viewSecurityCard, clearPinData, onVisibilityChange, themeMode, effectiveTheme, applyTheme, setTheme, viewAppearanceCard, takeSnap, showToast, doUndo, hideToast, budgetStatus, budgetAlertsCard, budgetPct, doDeleteTxn, deleteTransfer, doDeleteRecurring, get UNDO(){return UNDO;}, kindBlock, setFormKind, suggestKind, kindTotals, kindMonthly, stackedKindBars, needsWantsCard, untaggedCard, setKind, needsWantsTrendCard, applyPreset, logRecurring, txnRow, openEdit, openForm, setSheetType, loanPeople, viewPeople, togglePerson, setLoanView, viewLoans, reviewData, viewReview, setReviewYear, groupedBars, parseCsv, parseCsvDate, parseCsvAmount, guessHeaderRow, guessCsvMap, csvStart, csvCandidates, csvMapSet, csvOptSet, csvToggle, csvImportDo, viewCsvSheet, csvCancel, csvHeaderRowSet, onCsvFile, get CSV(){return CSV;}, editPreset, closePresetForm, openPresetForm, editRecurring, submitRecurring, openRecurringForm, closeRecurringForm, setRecFormType, viewPresetsCard, viewRecurring, safeToSpendCard, saveDB:()=>{} };`);
+const SITE = path.join(__dirname, "..", "public");
+const HTML = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
+const SCRIPTS = [...HTML.matchAll(/<script src="(js\/[^"]+)"/g)].map(m => m[1]).filter(f => f !== "js/theme.js");
+const APP = SCRIPTS.map(f => fs.readFileSync(path.join(SITE, f), "utf8")).join("\n"); // same files, same order as the page
+eval(APP + `
+;global.__t = { get DB(){return DB;}, setDB:(d)=>{DB=normalizeDB(d);}, UI, AUTH, computeStats, buildLedger, viewHome, viewHistory, viewList, viewIncome, viewGoals, viewSheet, viewTransferSheet, viewAccountsSheet, viewCategoriesCard, viewPresetsCard, viewAbout, viewLoans, viewLoanSheet, viewLoanPaySheet, homeLoansCard, safeToSpendCard, reconcileCard, render, accountBalances, openingTotal, acctName, savingCategories, catsFor, submitSheet, submitTransfer, openTransfer, openForm, openEdit, applyPreset, setSheetType, setSheetSource, submitPreset, deletePreset, addCategory, renameCategory, deleteCategory, addAccount, renameAccount, setAccountBalance, deleteAccount, makeDefaultAccount, setAccountCredit, logRecurring, doLogRecurring, exportCsv, onBudgetChange, submitWithdraw, viewWithdrawSheet, normalizeDB, txnRow, quickChips, setCatTab, viewTxns, submitGoal, renameGoal, deleteGoal, setGoalField, goalNameTaken, monthsUntil, goalCaption, loanStats, loanSuggestions, loanById, addMonthsIso, refreshLoanStatus, submitLoan, submitLoanPay, openLoanPay, undoLoanTxn, deleteLoan, overdrawMessage, updateCloseTotal, toggleLoanActivity, doSignOut, openLoans, openDebts, openLends, isLend, setLoanView, openLoanForm, doGoogleSignIn, friendlyAuthError, resetThisDevice, viewAuth, clearAllData, buildBackup, restoreFromText, fmtINR, inRange, fyRange, round2, histMatch, histResultsHtml, histActive, onHistFilter, clearHistFilters, statementHtml, printStatement, categoryBreakdownCard, incomeSpendCard, chartMonthsData, hasPin, get LOCK(){return LOCK;}, pinPress, pinBack, startSetPin, changePin, removePin, lockNow, pinCancel, setAutoLock, checkPin, viewLockScreen, viewSecurityCard, clearPinData, onVisibilityChange, themeMode, effectiveTheme, applyTheme, setTheme, viewAppearanceCard, takeSnap, showToast, doUndo, hideToast, budgetStatus, budgetAlertsCard, budgetPct, doDeleteTxn, deleteTransfer, doDeleteRecurring, get UNDO(){return UNDO;}, kindBlock, setFormKind, suggestKind, kindTotals, kindMonthly, stackedKindBars, needsWantsCard, untaggedCard, setKind, needsWantsTrendCard, loanPeople, viewPeople, togglePerson, reviewData, viewReview, setReviewYear, groupedBars, parseCsv, parseCsvDate, parseCsvAmount, guessHeaderRow, guessCsvMap, csvStart, csvCandidates, csvMapSet, csvOptSet, csvToggle, csvImportDo, viewCsvSheet, csvCancel, csvHeaderRowSet, onCsvFile, get CSV(){return CSV;}, editPreset, closePresetForm, openPresetForm, editRecurring, submitRecurring, openRecurringForm, closeRecurringForm, setRecFormType, viewRecurring, saveDB:()=>{}, realSaveDB: saveDB, get SYNC(){return SYNC;}, mergeData, mergeDB, sameData, sanitizeDB, flushSync, endSession, deleteMyAccount, submitAuth, doForgotPassword, renderSoon, authMessage, uid, viewDataCard, get SPLIT(){return SPLIT;}, splitPlan, splitBlock, toggleSplit, setSplitMode, addSplitPerson, removeSplitPerson, splitPreviewText, frequentEntries, freqBlock, applyFrequent, monthSpent, overallPct, onOverallBudgetChange, overallBudgetCard, monthForecast, forecastCard, netSavedFor, autoLogRecurring, skipRecurring, unskipRecurring, recurringMonthlyOut, ACTIONS, runAction, parseQuick, applyQuick, openShortcut, partsPlan, deletePurchase, get PARTS(){return PARTS;}, openBalanceCheck, submitBalanceCheck, updateBalanceGap, viewBalanceCheckSheet, balanceToday };`);
 const t = global.__t;
 let fails = 0, passes = 0;
 const chk = (name, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); ok ? passes++ : fails++; console.log((ok ? "PASS" : "FAIL") + "  " + name + (ok ? "" : "  -> got " + JSON.stringify(got) + ", wanted " + JSON.stringify(want))); };
@@ -408,7 +412,7 @@ console.log("--- O. About page, categories, pages ---");
 const about = t.viewAbout();
 chk("About: correct repo link", about.includes("github.com/naveen-yonko/Pennylogv2.1/issues/new"), true);
 chk("About: real contact email, no placeholder", about.includes("mailto:naveen2992005@gmail.com") && !about.includes("example.com"), true);
-chk("About: current version", about.includes("Version 3.2"), true);
+chk("About: current version", about.includes("Version 4.0"), true);
 t.setDB({ goals:{expenseCats:["Food","Other"]}, recurring:[], txns:[] });
 chk("existing users get the built-in 'Loan interest' category", t.DB.goals.expenseCats.includes("Loan interest"), true);
 t.deleteCategory("expense", t.DB.goals.expenseCats.indexOf("Loan interest"));
@@ -426,48 +430,150 @@ chk("accounts sheet has the credit-card toggle", t.viewAccountsSheet().includes(
 chk("CSV export doesn't crash", (() => { global.Blob = class {}; global.URL = { createObjectURL: () => "", revokeObjectURL() {} }; global.document.createElement = () => ({ click() {} }); global.document.body = { appendChild() {}, removeChild() {} }; try { t.exportCsv(); return true; } catch (e) { return e.message; } })(), true);
 }
 
+(async () => {
+const tick = () => new Promise(r => setTimeout(r, 0));
 {
 console.log("=== Part 4: sync safety, backup / reset, rounding, wording ===");
-let cloud = null, unsubs = 0, snapCb = null, signedOut = 0;
-window.__fb = { auth: {}, dbFs: {}, doc: (d, c, u) => ({ c, u }), setDoc: (ref, val) => { cloud = val; return Promise.resolve(); }, onSnapshot: (ref, cb) => { snapCb = cb; return () => { unsubs++; }; }, signOut: () => { signedOut++; } };
+// A pretend cloud: one document, transactions, a live listener and a switch for "no connection"
+let cloud = null, unsubs = 0, snapCb = null, signedOut = 0, offline = false, writes = 0, beforeCommit = null;
+const copy = (v) => JSON.parse(JSON.stringify(v));
+const snapOf = (v, meta) => ({ exists: () => v !== null, data: () => copy(v), metadata: { hasPendingWrites: false, fromCache: false, ...meta } });
+window.__fb = { auth: {}, dbFs: {}, doc: (d, c, u) => ({ c, u }),
+  runTransaction: async (d, fn) => {
+    await null; if (offline) throw { code: "unavailable" };
+    let out = null; const r = await fn({ get: async () => snapOf(cloud), set: (ref, val) => { out = copy(val); } });
+    if (beforeCommit) await beforeCommit();
+    cloud = out; writes++; return r;
+  },
+  onSnapshot: (ref, o, cb) => { snapCb = cb; return () => { unsubs++; }; }, signOut: async () => { signedOut++; } };
+const signIn = (u) => window.onAuthChange({ uid: u, email: u + "@b.c" });
+const remoteTx = (...list) => ({ txns: list, goals: {}, recurring: [] });
+const names = () => t.DB.txns.map(x => x.note).sort();
 
 console.log("--- P. cloud sync can't break on empty fields ---");
-t.setDB({ goals:{}, recurring:[{id:"r1",type:"expense",amount:100,category:"Rent",day:1,lastLoggedMonth:null}], txns:[ tx("income",1000,"Salary","2026-10-01",{account:"acc-bank"}) ] });
-t.AUTH.user = { uid:"u1", email:"a@b.c" };
-t.logRecurring("r1","2026-10");
+store["pennylog-owner"] = "u1"; store["pennylog-db-v1"] = JSON.stringify({ goals:{}, recurring:[{id:"r1",type:"expense",amount:100,category:"Rent",day:1,lastLoggedMonth:null}], txns:[ tx("income",1000,"Salary","2026-10-01",{account:"acc-bank"}) ] });
+signIn("u1"); snapCb(snapOf(null)); await tick();
+t.logRecurring("r1","2026-10"); await tick();
 chk("an older recurring bill (no account saved) logs fine", t.DB.txns[0].category, "Rent");
 chk("data sent to the cloud has no 'undefined'", JSON.stringify(cloud).includes("undefined"), false);
 chk("...the empty field is simply left out", Object.prototype.hasOwnProperty.call(cloud.txns[0], "account"), false);
+chk("saved: nothing left to send", [t.SYNC.dirty, t.AUTH.syncState], [false, "synced"]);
 
 console.log("--- Q. one device, two accounts ---");
-store["pennylog-owner"] = "u0";
-t.setDB({ goals:{}, recurring:[], txns:[ tx("income",999,"Salary","2026-10-01") ] });
-const unsubBefore = unsubs;
-window.onAuthChange({ uid:"u1", email:"new@b.c" });
+const unsubBefore = unsubs; cloud = null;
+signIn("u2");
 chk("the previous person's data is NOT copied into a new account", t.DB.txns.length, 0);
-snapCb({ exists: () => false });
+snapCb(snapOf(null)); await tick();
 chk("a brand-new account is saved clean", cloud.txns.length, 0);
-chk("device now belongs to the new account", store["pennylog-owner"], "u1");
-t.setDB({ goals:{}, recurring:[], txns:[ tx("income",500,"Salary","2026-10-01") ] });
-window.onAuthChange({ uid:"u1", email:"new@b.c" });
-snapCb({ exists: () => false });
-chk("the same person signing in again keeps their data", t.DB.txns.length, 1);
+chk("device now belongs to the new account", store["pennylog-owner"], "u2");
 chk("the previous sync listener is closed on every sign-in (no duplicates)", unsubs - unsubBefore, 1);
-snapCb({ exists: () => true, metadata: { hasPendingWrites: true }, data: () => ({ txns: [], goals: {}, recurring: [] }) });
-chk("our own save echoing back is ignored", t.DB.txns.length, 1);
-snapCb({ exists: () => true, data: () => ({ txns:[ tx("expense",50,"Food","2026-10-02") ], goals:{}, recurring:[] }) });
-chk("changes from another device replace local data", [t.DB.txns.length, t.DB.txns[0].category], [1, "Food"]);
+t.setDB(remoteTx(tx("income",999,"Salary","2026-10-01"))); t.UI.histQ = "secret";
+delete store["pennylog-owner"]; delete store["pennylog-db-v1"]; delete store["pennylog-sync-v1"]; // what signing out in ANOTHER tab does
+window.onAuthChange(null);
+chk("signed out in another tab: this tab forgets the ledger too", [t.DB.txns.length, t.UI.histQ], [0, ""]);
+cloud = null; signIn("u3"); snapCb(snapOf(null)); await tick();
+chk("...so the next person's new account starts empty", cloud.txns.length, 0);
+
+console.log("--- Q2. the cloud copy is never overwritten by an empty or partial one ---");
+await t.endSession(); store["pennylog-owner"] = undefined;
+cloud = remoteTx(tx("income",500,"Salary","2026-10-01",{note:"old"})); writes = 0;
+signIn("u1");
+chk("a new device waits for the cloud instead of showing an empty ledger", root.innerHTML.includes("Opening your ledger"), true);
+snapCb(snapOf(null, { fromCache: true })); await tick();
+chk("offline 'does not exist' answers are ignored", [writes, cloud.txns.length], [0, 1]);
+t.DB.txns.unshift(tx("expense",20,"Food","2026-10-02",{note:"early"})); t.realSaveDB(); await tick();
+chk("a change made before the first load is held back", [writes, t.SYNC.dirty], [0, true]);
+snapCb(snapOf(cloud)); await tick();
+chk("...then merged with the cloud copy", [names(), cloud.txns.length], [["early","old"], 2]);
+snapCb(snapOf(remoteTx(), { hasPendingWrites: true }));
+chk("our own save echoing back is ignored", t.DB.txns.length, 2);
+cloud = remoteTx(tx("expense",50,"Food","2026-10-02",{note:"other device"})); snapCb(snapOf(cloud));
+chk("changes from another device replace local data", names(), ["other device"]);
+
+console.log("--- Q3. two devices, both offline for a while ---");
+offline = true;
+t.DB.txns.unshift(tx("expense",70,"Food","2026-10-03",{note:"phone"})); t.realSaveDB(); await tick();
+chk("offline: kept on this device and marked unsent", [t.SYNC.dirty, JSON.parse(store["pennylog-db-v1"]).txns.length, JSON.parse(store["pennylog-sync-v1"]).dirty], [true, 2, true]);
+cloud = copy(cloud); cloud.txns.unshift(tx("expense",80,"Food","2026-10-03",{note:"laptop"}));
+signIn("u1"); // app closed and opened again
+chk("unsent changes survive closing the app", [t.SYNC.dirty, names()], [true, ["other device","phone"]]);
+offline = false; snapCb(snapOf(cloud)); await tick();
+chk("back online: both devices' entries are kept", [names(), cloud.txns.map(x => x.note).sort()], [["laptop","other device","phone"], ["laptop","other device","phone"]]);
+chk("nothing left to send", t.SYNC.dirty, false);
+
+console.log("--- Q4. timing ---");
+beforeCommit = async () => { beforeCommit = null; t.DB.txns.unshift(tx("expense",5,"Food","2026-10-04",{note:"while saving"})); t.realSaveDB(); };
+t.DB.txns.unshift(tx("expense",6,"Food","2026-10-04",{note:"first"})); t.realSaveDB(); for (let k = 0; k < 4; k++) await tick();
+chk("an entry added while another is saving is sent too", [cloud.txns.some(x => x.note === "while saving"), cloud.txns.some(x => x.note === "first"), t.SYNC.dirty], [true, true, false]);
+root.innerHTML = "FORM"; t.UI.showForm = true;
+cloud = copy(cloud); cloud.txns.unshift(tx("expense",9,"Food","2026-10-04",{note:"remote while typing"})); snapCb(snapOf(cloud));
+chk("a change from another device never redraws a form being filled in", [root.innerHTML, names().includes("remote while typing")], ["FORM", true]);
+t.UI.showForm = false;
+t.DB.txns.unshift(tx("expense",3,"Food","2026-10-04",{note:"z"})); t.realSaveDB();
+chk("saving doesn't redraw the page either", root.innerHTML, "FORM"); await tick();
+
+console.log("--- Q5. merge rules ---");
+const B = { txns:[{id:"a",amount:1,note:"x"},{id:"b",amount:2}], goals:{ monthlySalary:10, expenseCats:["Food","Other"], monthlyBudgets:{Food:5} } };
+const mg = (mine, theirs) => { const m = copy(B), h = copy(B); mine(m); theirs(h); return t.mergeData(B, m, h); };
+chk("delete here, untouched there: deleted", mg(m => m.txns.shift(), () => {}).txns.map(x => x.id), ["b"]);
+chk("delete there, untouched here: deleted", mg(() => {}, h => h.txns.shift()).txns.map(x => x.id), ["b"]);
+chk("edit here, delete there: the edit is kept", mg(m => { m.txns[0].amount = 9; }, h => h.txns.shift()).txns.map(x => [x.id, x.amount]), [["a",9],["b",2]]);
+chk("different fields of one entry: both kept", mg(m => { m.txns[0].amount = 9; }, h => { h.txns[0].note = "y"; }).txns[0], { id:"a", amount:9, note:"y" });
+chk("settings merge field by field", mg(m => { m.goals.monthlySalary = 20; }, h => { h.goals.monthlyBudgets.Rent = 7; }).goals, { monthlySalary:20, expenseCats:["Food","Other"], monthlyBudgets:{Food:5,Rent:7} });
+chk("category lists: additions and removals both apply", mg(m => { m.goals.expenseCats.push("Gym"); }, h => { h.goals.expenseCats = ["Other","Pets"]; }).goals.expenseCats, ["Other","Gym","Pets"]);
+chk("key order doesn't count as a change (Firestore sorts keys)", t.sameData({a:1,b:{c:2,d:undefined}}, {b:{c:2},a:1}), true);
+
+console.log("--- Q6. hostile or damaged data is cleaned ---");
+const evil = `x"><img src=x onerror=alert(1)>`, quote = `a');alert(1);//`;
+const dirty = () => ({ txns:[ {id:evil,type:"expense",amount:"12.5",category:"Food",date:"2026-10-01",note:"ok"}, {id:"nan",type:"expense",amount:"<b>",date:"2026-10-01"}, {id:"t2",type:"weird",amount:1,date:"2026-10-01"}, null, {id:"t3",type:"withdrawal",amount:10,category:"PPF",date:""}, {id:"t3",type:"expense",amount:1,category:"Food",date:"2026-10-02"} ],
+  recurring:[null,{id:quote,type:"expense",amount:evil,day:evil,category:"Rent"},{id:"q",type:"nope"}],
+  goals:{ monthlySalary:evil, monthlyBudgets:{Food:evil}, custom:[null,{id:evil,name:"G",target:evil,date:evil}], presets:[{id:quote,type:"zzz"},{id:quote,type:"expense",label:"T",amount:evil}], loans:[null,{id:quote,lender:evil,principal:evil,rate:evil,date:evil,closedDate:evil}], accounts:[{id:quote,name:evil,opening:evil}], defaultAccount:quote, expenseCats:["Food",5,null,evil] } });
+await t.endSession(); t.AUTH.user = { uid:"u1", email:"a@b.c" }; t.AUTH.hasLocal = true; t.SYNC.loaded = true;
+t.setDB(dirty());
+chk("numbers saved as text become numbers; unusable rows are dropped", t.DB.txns.map(x => x.amount), [12.5, 10, 1]);
+chk("every id is safe and unique", [t.DB.txns, t.DB.recurring, t.DB.goals.custom, t.DB.goals.presets, t.DB.goals.loans, t.DB.goals.accounts].every(l => l.every(x => /^[\w-]{1,64}$/.test(x.id)) && new Set(l.map(x => x.id)).size === l.length), true);
+chk("an entry with no date gets a valid one, so its money isn't lost", /^\d{4}-\d{2}-\d{2}$/.test(t.DB.txns[1].date), true);
+let raw = false; for (const tab of ["home","income","expenses","savings","loans","history","goals","review","about"]) { t.UI.tab = tab; t.render(); if (/<img src=x|alert\(1\);\/\/'/.test(root.innerHTML)) raw = tab; } t.UI.tab = "home";
+t.UI.showAccounts = true; t.render(); if (/<img src=x/.test(root.innerHTML)) raw = "accounts"; t.UI.showAccounts = false;
+chk("no page runs or breaks on it", raw, false);
+chk("cleaning twice changes nothing more", t.sameData(t.normalizeDB(copy(t.DB)), t.DB), true);
+chk("a number saved as text can't slip through a backup as text", (() => { t.restoreFromText(JSON.stringify({ txns:[{id:"s",type:"income",amount:"5",category:"Salary",date:"2026-10-01"}], goals:{} })); return t.DB.txns[0].amount; })(), 5);
+chk("ids never repeat in a big import", new Set(Array.from({ length: 20000 }, t.uid)).size, 20000);
 
 console.log("--- R. sign out leaves nothing behind ---");
-t.AUTH.syncState = "synced"; store["pennylog-db-v1"] = "something";
-t.doSignOut();
+const enter = async () => { offline = false; cloud = remoteTx(tx("income",5,"Salary","2026-10-01")); signIn("u1"); snapCb(snapOf(cloud)); await tick(); };
+await enter(); signedOut = 0;
+await t.doSignOut();
 chk("data wiped from memory", t.DB.txns.length, 0);
-chk("data wiped from the device", [store["pennylog-db-v1"], store["pennylog-owner"]], [undefined, undefined]);
+chk("data wiped from the device", [store["pennylog-db-v1"], store["pennylog-owner"], store["pennylog-sync-v1"]], [undefined, undefined, undefined]);
 chk("signed out of Firebase", signedOut, 1);
-t.AUTH.syncState = "error"; t.setDB({ goals:{}, recurring:[], txns:[ tx("income",5,"Salary","2026-10-01") ] });
-CONFIRM = false; t.doSignOut(); CONFIRM = true;
-chk("unsynced changes: asks first, and Cancel keeps you signed in", [signedOut, t.DB.txns.length], [1, 1]);
+await enter(); offline = true; t.DB.txns.unshift(tx("income",6,"Salary","2026-10-01")); t.realSaveDB(); await tick();
+CONFIRM = false; await t.doSignOut(); CONFIRM = true;
+chk("unsynced changes: asks first, and Cancel keeps you signed in", [signedOut, t.DB.txns.length], [1, 2]);
+window.onAuthChange(null);
+chk("session ended by itself with unsent changes: they are kept for the same person", !!store["pennylog-db-v1"], true);
+signIn("u9");
+chk("...but never shown to anyone else", [t.DB.txns.length, store["pennylog-db-v1"]], [0, undefined]);
 
+console.log("--- R2. delete my account ---");
+let docGone = 0, userGone = 0; window.__fb.deleteDoc = async () => { docGone++; }; window.__fb.deleteUser = async () => { userGone++; };
+await enter(); t.AUTH.user = { uid:"u1", email:"a@b.c", metadata: { lastSignInTime: "Mon, 12 Oct 2026 01:00:00 GMT" } }; PROMPT = "DELETE";
+await t.deleteMyAccount();
+chk("an old sign-in must be renewed first; nothing is deleted", [docGone, userGone, t.DB.txns.length], [0, 0, 1]);
+t.AUTH.user.metadata.lastSignInTime = new Date(Date.now() - 60000).toUTCString();
+await t.deleteMyAccount();
+chk("a fresh sign-in deletes the data and the login", [docGone, userGone, t.DB.txns.length], [1, 1, 0]);
+
+console.log("--- R3. login form ---");
+els.authEmail = { value: "a@b.c" }; els.authPassword = { value: "short" }; els.authMsg = { style: {}, textContent: "" };
+t.AUTH.mode = "signup"; t.submitAuth();
+chk("new passwords need 8 characters", els.authMsg.textContent.includes("at least 8"), true);
+chk("unknown email and wrong password look the same", t.friendlyAuthError("auth/user-not-found") === t.friendlyAuthError("auth/wrong-password"), true);
+window.__fb.sendPasswordResetEmail = async () => { throw { code: "auth/user-not-found" }; }; await t.doForgotPassword();
+chk("password reset doesn't reveal who has an account", els.authMsg.textContent.startsWith("If that email has an account"), true);
+t.AUTH.mode = "login"; t.AUTH.error = "";
+
+await enter();
 console.log("--- S. clear all data ---");
 const loaded = () => { t.setDB({ goals:{ custom:[{id:"g1",name:"Laptop",target:5000,date:""}] }, recurring:[{id:"r1",type:"expense",amount:1,category:"Rent",day:1,lastLoggedMonth:null}], txns:[ tx("income",5000,"Salary","2026-10-01",{account:"acc-bank"}), tx("expense",100,"Food","2026-10-02",{account:"acc-bank"}) ] }); t.DB.goals.loans.push({id:"L1",lender:"Ravi",principal:100,date:"2026-10-01",rate:0,status:"open",closedDate:null}); t.DB.goals.accounts.push({id:"x1",name:"Wallet",opening:50}); t.DB.goals.expenseCats.push("Gym"); };
 loaded(); PROMPT = "nope"; t.clearAllData();
@@ -479,7 +585,7 @@ chk("entries cleared", t.DB.txns.length, 0);
 chk("loans, recurring, goals cleared", [t.DB.goals.loans.length, t.DB.recurring.length, t.DB.goals.custom.length], [0, 0, 0]);
 chk("accounts and categories back to the defaults", [t.DB.goals.accounts.map(a => a.name), t.DB.goals.expenseCats.includes("Gym")], [["Cash","Bank / UPI"], false]);
 chk("cash in hand is zero", t.computeStats().cashInHand, 0);
-chk("the empty state was sent to the cloud", cloud.txns.length, 0);
+await tick(); chk("the empty state was sent to the cloud", cloud.txns.length, 0);
 t.render(); chk("app renders after a reset", root.innerHTML.length > 500, true);
 chk("Goals page shows the Backup & reset card", (t.UI.tab = "goals", t.render(), root.innerHTML.includes("Clear all data") && root.innerHTML.includes("Download backup")), true);
 
@@ -612,9 +718,7 @@ chk("friendly messages for Google errors", [t.friendlyAuthError("auth/popup-clos
 t.AUTH.user = { uid:"u1", email:"a@b.c" };
 }
 
-(async () => {
 console.log("=== Part 6: Google sign-in and reset this device (async) ===");
-const tick = () => new Promise(r => setTimeout(r, 0));
 let googleCalls = 0, googleFail = null;
 window.__fb.signInWithGoogle = () => { googleCalls++; return googleFail ? Promise.reject({ code: googleFail }) : Promise.resolve({}); };
 t.AUTH.user = null; t.AUTH.error = "";
@@ -743,7 +847,7 @@ document.visibilityState = "hidden"; t.onVisibilityChange(); document.visibility
 chk("a short trip away does not lock when set to 5 minutes", t.LOCK.mode, null);
 t.setAutoLock("off"); t.LOCK.hiddenAt = Date.now() - 3600000; t.onVisibilityChange();
 chk("'only when opened fresh' never auto-locks", t.LOCK.mode, null);
-let so = 0; window.__fb.signOut = () => { so++; }; t.doSignOut();
+let so = 0; window.__fb.signOut = () => { so++; }; await t.doSignOut();
 chk("signing out removes the PIN from the device", [t.hasPin(), t.LOCK.mode], [false, null]);
 
 
@@ -761,11 +865,11 @@ t.setTheme("auto"); chk("back to Auto follows a light system", attrs["data-theme
 store["pennylog-theme"] = "nonsense"; chk("junk value falls back to Auto", t.themeMode(), "auto");
 t.setTheme("dark"); chk("About has the Appearance card with the current choice highlighted", t.viewAbout().includes("Appearance") && /chip on[^>]*>Dark/.test(t.viewAbout()), true);
 chk("signing out keeps the theme choice", (() => { t.AUTH.user = { uid:"u1", email:"a@b.c" }; window.__fb.signOut = () => {}; t.doSignOut(); return store["pennylog-theme"]; })(), "dark");
-const css = fs.readFileSync(path.join(__dirname, "style.css"), "utf8");
+const css = fs.readFileSync(path.join(SITE, "css", "style.css"), "utf8");
 const rootBlock = css.match(/:root \{([^}]*)\}/)[1], darkBlock = css.match(/:root\[data-theme="dark"\] \{([^}]*)\}/)[1];
 const names = (b) => [...b.matchAll(/(--[a-z0-9-]+)\s*:/g)].map(m => m[1]);
 chk("dark theme redefines every colour variable", names(rootBlock).filter(n => !names(darkBlock).includes(n)), []);
-chk("no light-only rgba(28,27,25) tint left in the app", fs.readFileSync(path.join(__dirname, "app.js"), "utf8").includes("rgba(28,27,25"), false);
+chk("no light-only rgba(28,27,25) tint left in the app", APP.includes("rgba(28,27,25"), false);
 
 
 console.log("\n=== Part 9: undo + budget alerts ===");
@@ -926,7 +1030,7 @@ t.setReviewYear("2025"); chk("other year loads", t.viewReview().includes("2025 i
 t.UI.reviewYear = "2024"; chk("unknown year falls back to the current year", t.viewReview().includes("2026") || t.viewReview().includes("Nothing logged"), true);
 t.setDB({ goals:{}, recurring:[], txns:[] }); t.UI.reviewYear = "2026";
 chk("empty year shows a friendly message", t.viewReview().includes("Nothing logged in 2026"), true);
-t.AUTH.user = { uid:"u1", email:"a@b.c" }; t.AUTH.ready = true; t.UI.tab = "review"; t.render(); chk("review tab renders without crashing", root.innerHTML.includes("Nothing logged in 2026"), true); t.UI.tab = "home"; t.AUTH.user = null;
+t.AUTH.user = { uid:"u1", email:"a@b.c" }; t.AUTH.ready = true; t.AUTH.hasLocal = true; t.UI.tab = "review"; t.render(); chk("review tab renders without crashing", root.innerHTML.includes("Nothing logged in 2026"), true); t.UI.tab = "home"; t.AUTH.user = null;
 chk("12-month chart uses narrower bars", t.groupedBars(Array.from({length:12}, (_, i) => ({ key:"2026-"+String(i+1).padStart(2,"0"), income:1, spent:1, saved:1 }))).includes('width="5"'), true);
 chk("6-month chart keeps the original bar width", t.groupedBars(Array.from({length:6}, (_, i) => ({ key:"2026-"+String(i+1).padStart(2,"0"), income:1, spent:1, saved:1 }))).includes('width="7"'), true);
 chk("History has the Year in review button", t.viewHistory().includes("openReview()"), true);
@@ -995,7 +1099,7 @@ t.csvHeaderRowSet(2); chk("...and back", [t.CSV.headerRow, t.csvCandidates()[0].
 t.csvMapSet("date", -1); chk("no date column: rows are skipped, not crashed", t.csvCandidates()[0].skip, "Couldn\u2019t read the date");
 t.csvImportDo(); chk("nothing selected is refused with a message", t.CSV.error, "Nothing selected to import.");
 t.csvCancel();
-t.setDB({ goals:{}, recurring:[], txns:[ tx("expense",1,"Food","2026-10-02",{ note: "x".repeat(900000) }) ] });
+t.setDB({ goals:{}, recurring:[], txns: Array.from({ length: 1200 }, () => tx("expense",1,"Food","2026-10-02",{ note: "\u0B85".repeat(280) })) }); // 3 bytes per Tamil letter
 t.csvStart("big.csv", "Date,Narration,Amount\n01/10/2026,A,-10"); t.csvImportDo();
 chk("too-large data is blocked (cloud document limit)", t.CSV && t.CSV.error.includes("too large"), true);
 t.csvCancel();
@@ -1098,6 +1202,451 @@ t.csvStart("p.csv", 'date,type,category,amount,source,account,note,kind\n2026-10
 chk("sheet mentions the tag column", t.viewCsvSheet().includes("Need / want tags"), true);
 t.csvImportDo();
 chk("expenses keep their tag; untagged and income get none", t.DB.txns.map(x => [x.note, x.kind]).sort((a, b) => a[0].localeCompare(b[0])), [["Lunch", undefined], ["Pay", undefined], ["Rent", "need"]]);
+
+console.log("\n=== Part 13: split a bill, frequent entries, total budget, forecast ===");
+{
+const r2 = t.round2, sumOf = (l) => r2(l.reduce((a, x) => a + x.amount, 0));
+const BANK = { id: "acc-bank", name: "Bank / UPI", opening: 10000 }, CASH = { id: "acc-cash", name: "Cash", opening: 0 };
+const splitForm = (amount, mode, people, extra = {}) => {
+  t.openForm("expense");
+  els.fAmount = { value: String(amount) }; els.fCategory = { value: "Food", options: [], insertAdjacentHTML() {} }; els.fDate = { value: "2026-10-12" }; els.fNote = { value: "Dinner" }; els.fError = { style: {}, textContent: "" };
+  Object.assign(els, Object.fromEntries(Object.entries(extra).map(([k, v]) => [k, { value: v }])));
+  t.SPLIT.on = true; t.SPLIT.mode = mode; t.SPLIT.rows = people.map(() => ({ name: "", amt: "" }));
+  people.forEach(([n, a], i) => { els["splitName" + i] = { value: n }; els["splitAmt" + i] = { value: a === undefined ? "" : String(a) }; });
+};
+const fresh = (goals = {}, txns = [], recurring = []) => t.setDB({ goals: { accounts: [{ ...CASH }, { ...BANK }], presets: [], ...goals }, recurring, txns });
+
+console.log("--- split: shares always add up ---");
+let odd = [];
+for (let bill = 1; bill <= 3000; bill += 7) for (let n = 1; n <= 9; n++) {
+  const p = t.splitPlan(bill / 100, "equal", Array.from({ length: n }, (_, i) => ({ name: "p" + i, amt: "" })));
+  if (p.error) { if (bill >= n + 1) odd.push([bill, n]); continue; }
+  const paise = Math.round(p.own * 100) + p.shares.reduce((a, s) => a + Math.round(s.amount * 100), 0);
+  const gap = Math.round((p.own - p.shares[0].amount) * 100);
+  if (paise !== bill || gap < 0 || gap > n) odd.push([bill, n]);
+}
+chk("equal shares sum to the bill to the paisa, you take the odd paise", odd, []);
+let pl = t.splitPlan(100, "equal", [{ name: "Ravi" }, { name: "Asha" }]);
+chk("100 three ways", [pl.own, pl.shares.map(x => x.amount), pl.owed], [33.34, [33.33, 33.33], 66.66]);
+pl = t.splitPlan(1000.55, "custom", [{ name: "Ravi", amt: "300.10" }, { name: "Asha", amt: "0.45" }]);
+chk("custom: your share is the rest", [pl.own, pl.owed], [700, 300.55]);
+chk("custom above the bill is refused", t.splitPlan(100, "custom", [{ name: "A", amt: "100.01" }]).error.includes("more than the bill"), true);
+chk("custom zero, negative or blank is refused", ["0", "-5", ""].every(a => !!t.splitPlan(100, "custom", [{ name: "A", amt: a }]).error), true);
+chk("blank and repeated names are refused", [!!t.splitPlan(100, "equal", [{ name: " " }]).error, t.splitPlan(100, "equal", [{ name: "Ravi" }, { name: " ravi " }]).error], [true, "ravi is listed twice."]);
+
+console.log("--- split: saving ---");
+fresh();
+const dbBefore = JSON.stringify(t.DB), before = t.computeStats();
+splitForm(1000, "equal", [["Ravi"], ["Asha O'Neil"]]); t.submitSheet();
+let st = t.computeStats();
+chk("cash drops by exactly the full bill", r2(before.cashInHand - st.cashInHand), 1000);
+chk("the paying account drops by the full bill", st.accountBalances["acc-bank"], 9000);
+chk("accounts still add up to cash, left over too", [r2(Object.values(st.accountBalances).reduce((a, b) => a + b, 0)), st.leftover], [st.cashInHand, st.cashInHand]);
+chk("only your share is spending", [st.monthExpense, st.byCat.Food], [333.34, 333.34]);
+chk("the rest is lent, and every part sums to the bill", [st.monthLent, sumOf(t.DB.txns)], [666.66, 1000]);
+chk("two interest-free loans owed to you", t.openLends().map(o => [o.l.lender, o.s.outstanding, o.l.rate]), [["Asha O'Neil", 333.33, 0], ["Ravi", 333.33, 0]]);
+t.setLoanView("people"); chk("they show in the People view", t.viewLoans(st).includes("Ravi") && t.viewLoans(st).includes("Asha O&#39;Neil"), true);
+const ravi = t.DB.goals.loans.find(l => l.lender === "Ravi");
+chk("one Undo is offered", !!t.UNDO, true);
+t.doUndo(); chk("...and reverses all of it", [t.DB.txns, t.DB.recurring, t.DB.goals], [JSON.parse(dbBefore).txns, JSON.parse(dbBefore).recurring, JSON.parse(dbBefore).goals]);
+splitForm(1000, "equal", [["Ravi"], ["Asha"]]); t.submitSheet();
+const rl = t.DB.goals.loans.find(l => l.lender === "Ravi");
+t.openLoanPay(rl.id, "close"); els.lpAccount = { value: "acc-bank" }; els.lpDate = { value: "2026-10-12" }; els.lpError = { style: {}, textContent: "" }; els.lpInterest = null; t.submitLoanPay();
+chk("collecting a share closes it, adds the cash, and is not income", [t.loanById(rl.id).status, t.computeStats().cashInHand, t.computeStats().monthIncome], ["closed", 9333.33, 0]);
+delete els.lpInterest;
+t.openEdit(t.DB.txns.find(x => x.type === "expense").id);
+chk("editing your share explains the split and offers no new one", t.viewSheet().includes("your share of a split bill") && !t.viewSheet().includes('id="splitOn"'), true);
+fresh(); splitForm(500, "custom", [["Ravi", 500]]); t.submitSheet();
+chk("paid it all for someone else: no expense, all lent", [t.DB.txns.map(x => x.type), t.computeStats().monthExpense, t.computeStats().cashInHand], [["lend"], 0, 9500]);
+fresh(); splitForm(500, "custom", [["Ravi", 600]]); t.submitSheet();
+chk("a bad split saves nothing and says why", [t.DB.txns.length, t.DB.goals.loans.length, els.fError.style.display], [0, 0, "block"]);
+fresh({ accounts: [{ ...CASH }, { ...BANK, opening: 500 }] }); let asked = ""; const oldConfirm = global.confirm; global.confirm = (m) => { asked = m; return false; };
+splitForm(600, "equal", [["Ravi"], ["Asha"]]); t.submitSheet(); global.confirm = oldConfirm;
+chk("overdraft warning uses the full bill (share alone would fit)", [asked.includes("\u2212\u20B9100"), t.DB.txns.length], [true, 0]);
+fresh({ monthlyBudgets: { Food: 400 } }); splitForm(900, "equal", [["Ravi"], ["Asha"]]); t.submitSheet();
+chk("budgets see only your share (300 of 400)", Math.round(t.budgetPct("Food")), 75);
+
+console.log("--- split: form ---");
+fresh({ loans: [{ id: "x1", dir: "lend", lender: 'Zed "Z" <b>', principal: 1, date: "2026-10-01", rate: 0, status: "open" }] });
+t.openForm("expense");
+chk("off by default, just a checkbox", t.viewSheet().includes('id="splitOn"') && !t.viewSheet().includes("splitName0"), true);
+splitForm(300, "equal", [["O'Brien <i>"], ["Asha"]]); t.addSplitPerson();
+chk("adding a person keeps what was typed", t.SPLIT.rows.map(x => x.name), ["O'Brien <i>", "Asha", ""]);
+let sb = t.splitBlock("expense");
+chk("names are escaped, known people suggested", sb.includes("O&#39;Brien &lt;i&gt;") && !sb.includes("<i>") && sb.includes("Zed &quot;Z&quot; &lt;b&gt;"), true);
+els.splitName2 = { value: "Third" }; t.removeSplitPerson(1);
+chk("removing takes out the right row", t.SPLIT.rows.map(x => x.name), ["O'Brien <i>", "Third"]);
+chk("preview shows everyone's share", t.splitPreviewText(100), "You \u20B933.34, O'Brien <i> \u20B933.33, Third \u20B933.33.");
+chk("only for expenses", [t.splitBlock("income"), t.splitBlock("saving")], ["", ""]);
+t.openForm("expense"); chk("opening the sheet again starts clean", [t.SPLIT.on, t.SPLIT.rows.length], [false, 1]);
+["splitName0", "splitName1", "splitName2", "splitAmt0", "splitAmt1"].forEach(k => delete els[k]);
+
+console.log("--- frequent entries ---");
+const rep = (n, amts, cat, note, extra = {}) => Array.from({ length: n }, (_, i) => tx("expense", amts[i % amts.length], cat, "2026-10-0" + (i + 1), { note, ...extra }));
+fresh({ presets: [{ id: "p1", label: "Tea", amount: 30, type: "expense", category: "Food" }] }, [
+  ...rep(5, [30], "Food", "tea"), ...rep(4, [40, 40, 400, 45], "Food", "Masala Dosa"), tx("expense", 40, "Food", "2026-10-09", { note: " masala  dosa " }),
+  ...rep(2, [60], "Food", "Juice"), ...rep(3, [80], "Transport", "O'Auto <b>", { kind: "want" }),
+  ...["2026-06-01", "2026-06-02", "2026-06-03"].map(d => tx("expense", 99, "Food", d, { note: "Old" })), ...rep(3, [500], "Utilities", "WiFi"),
+  ...rep(3, [20], "Loan interest", "Interest", { loanId: "l" }),
+], [{ id: "r", type: "expense", amount: 500, category: "Utilities", day: 1, note: "WiFi" }]);
+let fr = t.frequentEntries("expense");
+chk("3+ in 90 days, no presets, recurring, loans or old ones; typical amount", fr.map(f => [f.category, f.label.trim(), f.amount, f.count]), [["Food", "masala  dosa", 40, 5], ["Transport", "O'Auto <b>", 80, 3]]);
+t.UI.formType = "expense"; t.UI.editingId = null; const fb = t.freqBlock("expense");
+chk("chips use an index and escape text", fb.includes('data-click="applyFrequent(1)"') && fb.includes("O&#39;Auto &lt;b&gt;") && !fb.includes("<b>"), true);
+els.fAmount = { value: "" }; els.fNote = { value: "" }; els.fCategory = { value: "Food", options: [], insertAdjacentHTML() {} };
+t.applyFrequent(1); chk("tapping one fills the form", [els.fAmount.value, els.fNote.value, els.fCategory.value, t.UI.formKind], [80, "O'Auto <b>", "Transport", "want"]);
+t.applyFrequent(99); chk("other types get their own list", t.frequentEntries("income"), []);
+
+console.log("--- total budget ---");
+fresh({}, [tx("expense", 700, "Food", "2026-10-02")]);
+chk("off by default", [t.DB.goals.overallBudget, t.overallPct(), t.budgetStatus(t.computeStats())], [0, null, []]);
+t.onOverallBudgetChange("-5"); chk("a negative limit means none", t.DB.goals.overallBudget, 0);
+t.onOverallBudgetChange("1000"); chk("saved in goals", [t.DB.goals.overallBudget, Math.round(t.overallPct())], [1000, 70]);
+chk("Goals page shows its bar", t.viewGoals(t.computeStats()).includes("\u20B9700 of \u20B91,000 spent, \u20B9300 left"), true);
+els.toast = { className: "", innerHTML: "" };
+const add = (amt) => { t.openForm("expense"); els.fAmount = { value: String(amt) }; els.fCategory = { value: "Transport" }; els.fDate = { value: "2026-10-12" }; els.fNote = { value: "" }; els.fError = { style: {} }; t.submitSheet(); };
+add(120); chk("toast at 80%", els.toast.innerHTML.includes("used 82% of your total monthly budget"), true);
+chk("Home alert at 80%", t.viewHome(t.computeStats()).includes("Total budget"), true);
+add(200); chk("toast when over", els.toast.innerHTML.includes("over your total monthly budget"), true);
+chk("alert says how much over", t.budgetAlertsCard(t.computeStats()).includes("\u20B920 over"), true);
+t.hideToast(); els.toast.innerHTML = ""; add(10); chk("no repeat once over", els.toast.innerHTML, "");
+fresh({ overallBudget: 1000, accounts: [{ ...CASH }, { ...BANK, opening: 0 }] }, [tx("expense", 5000, "Food", "2026-09-10"), tx("expense", 100, "Food", "2026-10-02")]);
+chk("Previous balance is not counted (5,000 carried over)", [t.computeStats().monthClearance, Math.round(t.overallPct()), t.budgetStatus(t.computeStats())], [5000, 10, []]);
+delete els.toast;
+
+console.log("--- month-end forecast (today is 12 Oct, 19 days left) ---");
+const daily = () => Array.from({ length: 12 }, (_, i) => tx("expense", 100, "Food", "2026-10-" + String(i + 1).padStart(2, "0")));
+const fc = () => t.monthForecast(t.computeStats());
+fresh({}, daily()); chk("spent + pace", [fc().spent, fc().pace, fc().bills, fc().total], [1200, 1900, 0, 3100]);
+const rent = { id: "rr", type: "expense", amount: 9000, category: "Rent", day: 3, note: "House rent", lastLoggedMonth: null };
+fresh({}, daily(), [{ ...rent }]); chk("a bill still due is added once", fc().total, 12100);
+t.logRecurring("rr", "2026-10"); chk("logging it does not change the forecast", [fc().spent, fc().bills, fc().total], [10200, 0, 12100]);
+fresh({}, [...daily(), tx("expense", 9000, "Rent", "2026-10-03")], [{ ...rent }]); chk("typed in by hand instead of Log now: still counted once", fc().total, 12100);
+fresh({}, [...daily(), tx("expense", 9000, "Rent", "2026-10-03")]); chk("a one-off big entry is not multiplied", fc().total, 12100);
+fresh({}, daily(), [{ ...rent, type: "saving" }, { ...rent, id: "r2", type: "income" }]); chk("recurring savings and income are not spending", fc().total, 3100);
+fresh({}, [...daily(), tx("expense", 500, "Shopping", "2026-10-25")]); chk("future-dated entries count once, outside the pace", fc().total, 3600);
+fresh({ accounts: [{ ...CASH }, { ...BANK, opening: 0 }] }, [tx("expense", 4000, "Food", "2026-09-01"), ...daily()]); chk("Previous balance is left out", fc().total, 3100);
+fresh({ overallBudget: 3000 }, daily()); chk("compared with the total budget", t.viewHome(t.computeStats()).includes("\u20B9100 over your \u20B93,000 budget"), true);
+fresh({}, daily().slice(0, 2)); chk("hidden with too few entries", t.forecastCard(t.computeStats()), "");
+fresh({}, daily().slice(8)); chk("hidden until 5 days are tracked", fc(), null);
+const FakeDate = global.Date; global.Date = class extends RealDate { constructor(...a) { if (a.length) super(...a); else super("2026-10-04T11:00:00"); } };
+fresh({}, [tx("expense", 10, "Food", "2026-09-01"), ...daily().slice(0, 4)]); const early = fc(); global.Date = FakeDate;
+chk("hidden before day 5", early, null);
+t.UI.showForm = false; t.UI.editingId = null;
+}
+console.log("\n=== Part 14: money correctness fixes, recurring auto-log and skip ===");
+{
+const err = () => ({ style: {}, textContent: "" });
+const clear = () => { Object.keys(els).forEach(k => { if (k !== "toast") delete els[k]; }); t.UI.showForm = false; t.UI.editingId = null; t.UI.editingRecId = null; t.UI.recurringOpen = false; CONFIRM = true; };
+const sheet = (amount, category, date) => { els.fAmount = { value: String(amount) }; els.fCategory = { value: category, options: [], insertAdjacentHTML() {} }; els.fDate = { value: date }; els.fNote = { value: "" }; els.fError = err(); };
+const find = (id) => t.DB.txns.find(x => x.id === id);
+const DAY = global.Date;
+const at = (iso) => { global.Date = class extends RealDate { constructor(...a) { if (a.length) super(...a); else super(iso + "T11:00:00"); } static now() { return new RealDate(iso + "T11:00:00").getTime(); } }; };
+
+console.log("--- editing a withdrawal ---");
+clear();
+t.setDB({ goals: {}, recurring: [], txns: [ tx("withdrawal", 400, "PPF", "2026-10-05", { id: "w1", account: "acc-cash" }), tx("saving", 1000, "PPF", "2026-10-01", { source: "external" }) ] });
+t.openEdit("w1");
+let sh = t.viewSheet();
+chk("offers savings categories, not expense ones", [sh.includes('value="PPF" selected'), sh.includes('value="Rent"')], [true, false]);
+chk("offers the receiving account", [sh.includes("Received in"), sh.includes('value="acc-cash" selected')], [true, true]);
+chk("hides the type tabs", sh.includes('id="typeButtons"'), false);
+sheet(1001, "PPF", "2026-10-05"); t.submitSheet();
+chk("more than what is saved is refused", [find("w1").amount, els.fError.textContent.includes("1,000")], [400, true]);
+sheet(1000, "PPF", "2026-10-05"); t.submitSheet();
+chk("the full saving is allowed (this entry is left out of the limit)", [find("w1").amount, find("w1").account], [1000, "acc-cash"]);
+
+console.log("--- withdrawal without a date ---");
+clear();
+t.setDB({ goals: {}, recurring: [], txns: [ tx("saving", 500, "PPF", "2026-10-01") ] });
+els.wAmount = { value: "100" }; els.wCategory = { value: "PPF" }; els.wDate = { value: "" }; els.wNote = { value: "" }; els.wAccount = { value: "acc-bank" }; els.wError = err();
+t.submitWithdraw();
+chk("an empty date is refused", [t.DB.txns.length, els.wError.textContent, t.buildLedger().some(m => m.key === "")], [1, "Pick a date.", false]);
+
+console.log("--- deleting a logged recurring entry ---");
+clear();
+t.setDB({ goals: {}, recurring: [{ id: "r1", type: "expense", amount: 5000, category: "Rent", day: 10, lastLoggedMonth: "2026-09" }], txns: [ tx("income", 20000, "Salary", "2026-10-01") ] });
+t.doLogRecurring("r1");
+let le = t.DB.txns[0];
+chk("the entry is linked to its item and month", [le.recurringId, le.recurringMonth, t.DB.recurring[0].lastLoggedMonth], ["r1", "2026-10", "2026-10"]);
+t.openEdit(le.id); sheet(5000, "Rent", "2026-09-30"); t.submitSheet();
+chk("editing its date keeps the link", [find(le.id).recurringId, find(le.id).recurringMonth], ["r1", "2026-10"]);
+t.openEdit(le.id); t.doDeleteTxn();
+chk("deleting it makes the bill pending again", [t.DB.recurring[0].lastLoggedMonth, t.safeToSpendCard(t.computeStats()).includes("5,000")], [null, true]);
+t.doUndo();
+chk("Undo brings back the entry and the logged state", [!!find(le.id), t.DB.recurring[0].lastLoggedMonth], [true, "2026-10"]);
+t.setDB({ goals: {}, recurring: [{ id: "r1", type: "expense", amount: 5000, category: "Rent", day: 10, lastLoggedMonth: "2026-10" }], txns: [ tx("expense", 5000, "Rent", "2026-09-10", { id: "old", recurringId: "r1", recurringMonth: "2026-09" }) ] });
+t.openEdit("old"); t.doDeleteTxn();
+chk("deleting an older month's entry leaves this month logged", t.DB.recurring[0].lastLoggedMonth, "2026-10");
+
+console.log("--- waived interest ---");
+clear();
+const L10 = () => t.setDB({ goals: { loans: [{ id: "l1", dir: "borrow", lender: "Ravi", principal: 1000, date: "2026-07-01", rate: 10, note: "", status: "open", closedDate: null }] }, recurring: [], txns: [ tx("income", 20000, "Salary", "2026-10-01") ] });
+const close = (interest) => { t.openLoanPay("l1", "close"); els.lpInterest = { value: String(interest) }; els.lpAccount = { value: "acc-bank" }; els.lpDate = { value: "2026-10-12" }; els.lpError = err(); t.submitLoanPay(); };
+L10(); chk("interest due before closing", t.loanStats(t.loanById("l1")).interestDue, 300);
+close(100); chk("closed with 200 waived", [t.loanById("l1").status, t.loanById("l1").waived, t.loanStats(t.loanById("l1")).interestDue], ["closed", 200, 0]);
+t.undoLoanTxn(t.DB.txns.find(x => x.type === "repay").id);
+chk("undoing the principal reopens it with the waived interest due again", [t.loanById("l1").status, t.loanStats(t.loanById("l1")).interestDue], ["open", 200]);
+t.undoLoanTxn(t.DB.txns.find(x => x.category === "Loan interest").id);
+chk("undoing both payments restores the full interest", t.loanStats(t.loanById("l1")).interestDue, 300);
+close(0); chk("closing again waives it once", [t.loanById("l1").status, t.loanById("l1").waived], ["closed", 300]);
+L10(); close(100); t.undoLoanTxn(t.DB.txns.find(x => x.category === "Loan interest").id);
+chk("undoing only the interest payment brings all of it back", [t.loanById("l1").status, t.loanStats(t.loanById("l1")).interestDue], ["open", 300]);
+
+console.log("--- paise ---");
+clear();
+t.setDB({ goals: { loans: [{ id: "l1", dir: "borrow", lender: "Ravi", principal: 0.8, date: "2026-10-01", rate: 0, status: "open" }] }, recurring: [], txns: [ tx("repay", 0.7, "Loan repayment", "2026-10-02", { loanId: "l1" }), tx("repay", 0.1, "Loan repayment", "2026-10-03", { loanId: "l1" }) ] });
+t.refreshLoanStatus(t.loanById("l1"));
+chk("a loan repaid in paise closes", [t.loanStats(t.loanById("l1")).outstanding, t.loanById("l1").status], [0, "closed"]);
+t.setDB({ goals: {}, recurring: [], txns: [ tx("saving", 0.7, "PPF", "2026-10-01"), tx("saving", 0.1, "PPF", "2026-10-02") ] });
+els.wAmount = { value: "0.8" }; els.wCategory = { value: "PPF" }; els.wDate = { value: "2026-10-05" }; els.wNote = { value: "" }; els.wAccount = { value: "acc-bank" }; els.wError = err();
+t.submitWithdraw(); chk("everything saved can be withdrawn", [t.DB.txns.length, t.netSavedFor("PPF")], [3, 0]);
+t.setDB({ goals: { accounts: [{ id: "a", name: "A", opening: 0 }] }, recurring: [], txns: [ tx("income", 0.1, "Salary", "2026-10-01"), tx("income", 0.2, "Salary", "2026-10-02") ] });
+t.setAccountBalance("a", "0.4"); t.setAccountBalance("a", "0.7");
+chk("setting a balance leaves no dust in the opening", t.DB.goals.accounts[0].opening, 0.4);
+t.setDB({ goals: { accounts: [{ id: "a", name: "A", opening: 0.1 }, { id: "b", name: "B", opening: 0.2 }, { id: "c", name: "C", opening: -0.3 }] }, recurring: [], txns: [] });
+chk("opening total has no dust", t.openingTotal(), 0);
+t.setDB({ goals: { accounts: [{ id: "a", name: "A", opening: 0.3 }] }, recurring: [], txns: [] });
+chk("paying exactly what an account has does not warn", t.overdrawMessage("a", 0.1 + 0.2), "");
+t.setDB({ goals: { loans: [{ id: "x", dir: "lend", lender: "Anu", principal: 0.1, date: "2026-10-01", rate: 0, status: "open" }, { id: "y", dir: "lend", lender: "Anu", principal: 0.2, date: "2026-10-01", rate: 0, status: "open" }, { id: "z", dir: "borrow", lender: "Anu", principal: 0.3, date: "2026-10-01", rate: 0, status: "open" }] }, recurring: [], txns: [] });
+chk("a person you are even with nets to 0", t.loanPeople()[0].net, 0);
+chk("a goal saved in paise is reached", t.goalCaption({ target: 0.8, saved: 0.7 + 0.1 }), "Goal reached");
+
+console.log("--- changing the type of an entry ---");
+clear();
+t.setDB({ goals: {}, recurring: [], txns: [ tx("expense", 200, "Food", "2026-10-02", { id: "e1", account: "acc-cash", kind: "need" }), tx("saving", 300, "PPF", "2026-10-03", { id: "s1", account: "acc-cash", source: "income" }) ] });
+t.openEdit("e1"); t.UI.formType = "saving"; t.UI.formSource = "external"; sheet(200, "PPF", "2026-10-02"); t.submitSheet();
+chk("expense to outside saving drops account and tag", [find("e1").source, "account" in find("e1"), "kind" in find("e1")], ["external", false, false]);
+t.openEdit("s1"); t.UI.formType = "income"; sheet(300, "Gift", "2026-10-03"); t.submitSheet();
+chk("saving to income drops the source and keeps the account", ["source" in find("s1"), "kind" in find("s1"), find("s1").account], [false, false, "acc-cash"]);
+
+console.log("--- category names that clash with built-in object keys ---");
+clear();
+t.setDB({ goals: { expenseCats: ["constructor", "toString", "Other"], custom: [{ id: "g", name: "valueOf", target: 100, date: "" }] }, recurring: [], txns: [ tx("expense", 50, "constructor", "2026-10-02"), tx("saving", 40, "valueOf", "2026-10-02") ] });
+let cs = t.computeStats();
+chk("month total for the category is a number", cs.byCat["constructor"], 50);
+chk("an unused one is empty", cs.byCat["toString"] || 0, 0);
+chk("savings goal progress is a number", cs.goalProgress[0].saved, 40);
+chk("budget page shows no code", t.viewGoals(cs).includes("native code"), false);
+chk("spending breakdown shows the amount", t.categoryBreakdownCard(t.DB.txns.filter(x => x.type === "expense"), "x").includes("\u20B950"), true);
+chk("no budget alert without a budget", t.budgetPct("constructor"), null);
+t.setDB({ goals: { loans: [{ id: "x", dir: "lend", lender: "constructor", principal: 10, date: "2026-10-01", rate: 0, status: "open" }] }, recurring: [], txns: [] });
+chk("a person with such a name works", t.loanPeople().map(p => [p.name, p.net]), [["constructor", 10]]);
+
+console.log("--- other fixes ---");
+t.setDB({ goals: {}, recurring: [], txns: [] });
+chk("nothing left and no bills is not called short", t.safeToSpendCard(t.computeStats()).includes("short"), false);
+t.setDB({ goals: {}, recurring: [], txns: [ tx("income", 1000, "Salary", "2026-10-01"), tx("saving", 250, "PPF", "2026-10-02") ] });
+t.UI.reviewYear = "2026"; chk("year in review shows the savings rate", t.viewReview().includes(">25%<"), true);
+t.setDB({ goals: { custom: [{ id: "g", name: "Bike", target: 0, date: "" }], presets: [{ id: "p", label: "Bike", amount: 500, type: "saving", category: "Bike" }] }, recurring: [], txns: [] });
+t.renameGoal("g", "Scooter"); chk("renaming a goal updates its presets", t.DB.goals.presets[0].category, "Scooter");
+
+console.log("--- CSV amounts and layouts ---");
+chk("Rs. prefix", [t.parseCsvAmount("Rs. 500"), t.parseCsvAmount("Rs.1,200.50"), t.parseCsvAmount("INR 75")], [500, 1200.5, 75]);
+chk("minus after the currency or at the end", [t.parseCsvAmount("\u20B9-500"), t.parseCsvAmount("Rs. -500"), t.parseCsvAmount("500-")], [-500, -500, -500]);
+chk("Dr stuck to the number or in brackets", [t.parseCsvAmount("500.00Dr"), t.parseCsvAmount("500.00(Dr)"), t.parseCsvAmount("500.00(Cr)")], [-500, -500, 500]);
+chk("a quote inside a description does not swallow rows", t.parseCsv('date,desc,amount\n2026-10-01,5" pipe,-100\n2026-10-02,"a, ""b""",-50'), [["date", "desc", "amount"], ["2026-10-01", '5" pipe', "-100"], ["2026-10-02", 'a, "b"', "-50"]]);
+t.setDB({ goals: {}, recurring: [], txns: [] });
+t.csvStart("k.csv", "Date,Description,Amount,Dr / Cr\n01/10/2026,NEW BUSINESS CO,500,DR\n02/10/2026,Refund,200,CR");
+chk("one Dr / Cr column sets the direction", t.csvCandidates().map(x => [x.type, x.amount, x.category, x.skip]), [["expense", 500, "Other", ""], ["income", 200, "Other", ""]]);
+t.csvCancel();
+chk("a single signed Debit/Credit column is the amount", (m => [m.map.amount, m.mode])(t.guessCsvMap(["Date", "Narration", "Debit/Credit"])), [2, "single"]);
+
+console.log("--- recurring: log automatically ---");
+const AUTO = (extra) => t.setDB({ goals: {}, recurring: [{ id: "r1", type: "expense", amount: 900, category: "Utilities", day: 31, note: "Wifi", account: "acc-cash", kind: "need", lastLoggedMonth: null, autoLog: true, autoFrom: "2026-01-15", ...extra }], txns: [] });
+const logged = () => t.DB.txns.map(x => [x.id, x.date]).sort((a, b) => a[1].localeCompare(b[1]));
+at("2026-04-29"); AUTO();
+chk("missed months are logged on the due day, day 31 clamped", [t.autoLogRecurring(), logged()], [3, [["rec-r1-2026-01", "2026-01-31"], ["rec-r1-2026-02", "2026-02-28"], ["rec-r1-2026-03", "2026-03-31"]]]);
+chk("entries carry the item's details", (e => [e.type, e.amount, e.category, e.note, e.account, e.kind, e.recurringId, e.recurringMonth])(t.DB.txns[0]), ["expense", 900, "Utilities", "Wifi", "acc-cash", "need", "r1", "2026-03"]);
+chk("running it again logs nothing", t.autoLogRecurring(), 0);
+chk("this month stays pending until its due day", t.DB.recurring[0].lastLoggedMonth, "2026-03");
+at("2026-04-30"); chk("and is logged when the day arrives", [t.autoLogRecurring(), t.DB.recurring[0].lastLoggedMonth], [1, "2026-04"]);
+t.openEdit("rec-r1-2026-04"); t.doDeleteTxn();
+chk("a deleted auto entry does not come back, the bill is pending", [t.autoLogRecurring(), !!find("rec-r1-2026-04"), t.DB.recurring[0].lastLoggedMonth], [0, false, null]);
+at("2026-05-31"); chk("the next month still logs", [t.autoLogRecurring(), !!find("rec-r1-2026-05"), !!find("rec-r1-2026-04")], [1, true, false]);
+at("2026-10-12"); AUTO({ day: 5, autoFrom: "2026-10-12" });
+chk("nothing due before the switch was turned on is logged", t.autoLogRecurring(), 0);
+AUTO({ day: 12, autoFrom: "2026-10-12" }); chk("a due day on the same day is", t.autoLogRecurring(), 1);
+at("2027-02-01"); AUTO({ day: 1, autoFrom: "2026-11-15" });
+chk("works across the new year", [t.autoLogRecurring(), logged().map(x => x[1])], [3, ["2026-12-01", "2027-01-01", "2027-02-01"]]);
+at("2026-10-12"); AUTO({ day: 5, autoFrom: "2026-10-01", autoLog: false }); chk("off means off", t.autoLogRecurring(), 0);
+AUTO({ day: 5, autoFrom: "2026-10-01" }); t.logRecurring("r1", "2026-10");
+chk("a month logged by hand is not logged twice", [t.autoLogRecurring(), t.DB.txns.length], [0, 1]);
+AUTO({ day: 5, autoFrom: "2026-10-01" }); t.DB.txns.push({ ...tx("expense", 900, "Utilities", "2026-10-05"), id: "rec-r1-2026-10" });
+chk("an entry another device already made is recognised", [t.autoLogRecurring(), t.DB.txns.length, t.DB.recurring[0].lastLoggedMonth], [0, 1, "2026-10"]);
+AUTO({ day: 5, autoFrom: undefined }); chk("a missing start date means from today", [t.autoLogRecurring(), t.DB.recurring[0].autoFrom], [0, "2026-10-12"]);
+t.setDB({ goals: {}, recurring: [{ id: "r2", type: "saving", source: "external", amount: 100, category: "PPF", day: 1, autoLog: true, autoFrom: "2026-10-01" }], txns: [] });
+t.autoLogRecurring(); chk("outside-income savings keep their source and leave cash alone", [t.DB.txns[0].source, t.computeStats().cashInHand], ["external", 0]);
+
+console.log("--- recurring form: the switch ---");
+clear(); t.setDB({ goals: {}, recurring: [], txns: [] });
+const form = (day, auto) => { els.recAmount = { value: "100" }; els.recDay = { value: String(day) }; els.recCategory = { value: "Rent" }; els.recNote = { value: "" }; els.recError = err(); els.recAccount = { value: "acc-bank" }; els.recAuto = { checked: auto }; };
+t.openRecurringForm(); chk("the form has the switch, off by default", [t.viewRecurring("2026-10").includes('id="recAuto" type="checkbox" />')], [true]);
+form(5.5, false); t.submitRecurring(); chk("a fractional day is refused", t.DB.recurring.length, 0);
+form(5, true); t.submitRecurring();
+chk("turning it on starts from today", [t.DB.recurring[0].autoLog, t.DB.recurring[0].autoFrom], [true, "2026-10-12"]);
+t.DB.recurring[0].autoFrom = "2026-08-01"; t.editRecurring(t.DB.recurring[0].id);
+chk("editing shows it on", t.viewRecurring("2026-10").includes('type="checkbox" checked'), true);
+form(6, true); t.submitRecurring(); chk("other edits keep the start date", t.DB.recurring[0].autoFrom, "2026-08-01");
+t.editRecurring(t.DB.recurring[0].id); form(6, false); t.submitRecurring(); t.editRecurring(t.DB.recurring[0].id); form(6, true); t.submitRecurring();
+chk("off and on again starts from today", t.DB.recurring[0].autoFrom, "2026-10-12");
+
+console.log("--- recurring: skip this month and monthly total ---");
+clear();
+t.setDB({ goals: {}, recurring: [{ id: "r1", type: "expense", amount: 5000, category: "Rent", day: 10, lastLoggedMonth: null, autoLog: true, autoFrom: "2026-10-01" }, { id: "r2", type: "saving", amount: 1000, category: "PPF", day: 28, lastLoggedMonth: null }, { id: "r3", type: "saving", source: "external", amount: 700, category: "ELSS", day: 28, lastLoggedMonth: null }, { id: "r4", type: "income", amount: 9000, category: "Salary", day: 28, lastLoggedMonth: null }], txns: [ tx("income", 20000, "Salary", "2026-10-01") ] });
+chk("monthly total counts bills and savings from cash only", t.recurringMonthlyOut(), { bills: 5000, savings: 1000, total: 6000 });
+chk("the card shows it", [t.viewRecurring("2026-10").includes("Goes out every month"), t.viewRecurring("2026-10").includes("6,000")], [true, true]);
+chk("due card offers Skip", t.viewHome(t.computeStats()).includes("skipRecurring('r1')"), true);
+t.skipRecurring("r1");
+chk("skipped: not due, not in safe-to-spend, not auto-logged", [t.viewHome(t.computeStats()).includes("skipRecurring('r1')"), t.safeToSpendCard(t.computeStats()).includes("after \u20B91,000"), t.autoLogRecurring()], [false, true, 0]);
+chk("the card says Skipped", t.viewRecurring("2026-10").includes(">Skipped<"), true);
+t.doUndo(); chk("Undo takes the skip back", t.viewHome(t.computeStats()).includes("skipRecurring('r1')"), true);
+t.skipRecurring("r1"); t.unskipRecurring("r1"); chk("so does Undo skip", t.viewHome(t.computeStats()).includes("skipRecurring('r1')"), true);
+t.skipRecurring("r1"); at("2026-11-10"); chk("next month it is back to normal", [t.autoLogRecurring(), t.DB.txns[0].date], [1, "2026-11-10"]);
+global.Date = DAY; clear();
+}
+console.log("=== Speed and accessibility ===");
+{
+  console.log("--- one-pass stats match a plain recount, entry by entry ---");
+  let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff, pick = a => a[Math.floor(rnd() * a.length)];
+  const TYPES = ["expense", "expense", "expense", "income", "saving", "withdrawal", "borrow", "repay", "lend", "collect", "transfer"];
+  const randomTxns = (n) => Array.from({ length: n }, () => tx(pick(TYPES), Math.round(rnd() * 90000) / 100, pick(["Food", "Rent", "PPF", "ELSS", "Bike"]), "202" + pick([5, 6]) + "-" + String(1 + Math.floor(rnd() * 12)).padStart(2, "0") + "-" + String(1 + Math.floor(rnd() * 28)).padStart(2, "0"), { source: pick(["income", "external", undefined]), loanId: pick(["L1", "L2", undefined]) }));
+  const total = (list, f) => list.filter(f).reduce((a, x) => a + x.amount, 0);
+  const cash = (x) => ["income", "withdrawal", "borrow", "collect"].includes(x.type) ? x.amount : x.type === "transfer" || (x.type === "saving" && x.source === "external") ? 0 : -x.amount;
+  let statsOk = true, ledgerOk = true;
+  for (let i = 0; i < 40; i++) {
+    t.setDB({ goals: {}, recurring: [], txns: randomTxns(i * 8) });
+    const st = t.computeStats(), all = t.DB.txns, inM = x => x.date.startsWith("2026-10");
+    const fyIn = x => x.date >= "2026-04-01" && x.date <= "2027-03-31" && (x.category === "PPF" || x.category === "ELSS");
+    const want = [total(all, x => x.type === "income"), total(all, x => inM(x) && x.type === "expense"), t.round2(all.reduce((a, x) => a + cash(x), 0)), total(all, x => inM(x) && x.type === "saving" && x.source !== "external"),
+      Math.max(0, total(all, x => fyIn(x) && x.type === "saving") - total(all, x => fyIn(x) && x.type === "withdrawal")), t.round2(all.filter(x => x.date < "2026-08-32").reduce((a, x) => a + cash(x), 0)), all.filter(x => x.date === "2026-10-05").reduce((a, x) => a + cash(x), 0)];
+    if (JSON.stringify([st.totalIncome, st.monthExpenseReal, st.cashInHand, st.monthSavingFromCash, st.tax80c, st.months[3].leftover, st.days[6]]) !== JSON.stringify(want)) statsOk = false;
+    t.buildLedger().forEach(m => {
+      const mt = all.filter(x => x.date.slice(0, 7) === m.key);
+      if (m.expense !== total(mt, x => x.type === "expense") || m.saved !== total(mt, x => x.type === "saving" && x.source !== "external") || m.lent !== total(mt, x => x.type === "lend") || m.txns.filter(x => !x.auto).length !== mt.length) ledgerOk = false;
+    });
+  }
+  chk("computeStats equals the recount on 40 random ledgers", statsOk, true);
+  chk("buildLedger equals the recount on 40 random ledgers", ledgerOk, true);
+
+  console.log("--- results shared during a render never go stale ---");
+  t.setDB({ goals: {}, recurring: [], txns: [tx("income", 1000, "Salary", "2026-10-01"), tx("expense", 100, "Food", "2026-10-02")] });
+  t.AUTH.user = { email: "a@b.c" }; t.AUTH.ready = true; t.LOCK.mode = null; t.UI.tab = "home"; t.render(); chk("first render", root.innerHTML.includes("cover-amt\">\u20B9900<"), true);
+  t.DB.txns[1].amount = 300; t.render(); chk("an entry changed in place shows on the next render", root.innerHTML.includes("cover-amt\">\u20B9700<"), true);
+  t.DB.txns[1].amount = 400; chk("and outside a render", t.computeStats().cashInHand, 600);
+
+  console.log("--- long lists ---");
+  const many = []; for (let i = 0; i < 600; i++) many.push(tx("expense", 1, "Food", "2026-" + String(10 - Math.floor(i / 60)).padStart(2, "0") + "-0" + (1 + i % 9), { note: i === 599 ? "needle" : "n" }));
+  t.setDB({ goals: {}, recurring: [], txns: many });
+  const count = (h) => (h.match(/class="row"/g) || []).length;
+  setTab("history"); t.clearHistFilters();
+  chk("History shows the newest whole months", t.viewHistory().includes("October 2026") && !t.viewHistory().includes("January 2026"), true);
+  chk("...with a button for the rest", t.viewHistory().includes("Show older months"), true);
+  t.UI.histQ = "needle"; chk("search still finds the oldest entry", t.histResultsHtml().includes("needle"), true);
+  t.UI.histQ = ""; chk("the statement lists every entry", (t.statementHtml().match(/<tr><td>/g) || []).length, 600);
+  t.UI.histFilter = "expense"; chk("filter summary counts everything", t.histResultsHtml().includes(">600</strong> entries"), true); t.UI.histFilter = "all";
+  showMoreRows(); showMoreRows(); chk("pressing the button reaches the first month", t.viewHistory().includes("January 2026") && !t.viewHistory().includes("Show older months"), true);
+  setTab("expenses"); t.UI.listScope = "all";
+  chk("All-time list starts with 200 rows after changing tab", [count(t.viewList("expense", "x")), t.viewList("expense", "x").includes("Show older entries")], [200, true]);
+  t.UI.listScope = "month"; chk("a short list has no button", t.viewList("expense", "x").includes("Show older"), false);
+
+  console.log("--- labels, dialogs, navigation ---");
+  t.setDB({ goals: { custom: [{ id: "g1", name: "Bike", target: 10, date: "" }], loans: [{ id: "L1", dir: "borrow", lender: "Ravi", principal: 100, rate: 2, date: "2026-08-01", status: "open" }] }, recurring: [], txns: [tx("income", 100, "Salary", "2026-10-01"), tx("expense", 5, "Food", "2026-09-01", { loanId: "L1" })] });
+  Object.assign(t.UI, { goalFormOpen: true, presetFormOpen: true, recurringOpen: true, recFormType: "expense", formType: "expense", editingId: null, loanPay: { id: "L1", mode: "close" } });
+  const st = t.computeStats(), sheets = { entry: t.viewSheet(), transfer: t.viewTransferSheet(), accounts: t.viewAccountsSheet(), withdraw: t.viewWithdrawSheet(), loan: t.viewLoanSheet(), loanPay: t.viewLoanPaySheet() };
+  const pages = { ...sheets, home: t.viewHome(st), income: t.viewIncome(st), goals: t.viewGoals(st), history: t.viewHistory() };
+  Object.entries(pages).forEach(([name, h]) => {
+    chk(name + ": every label points at a control or names a group", (h.match(/<label class="fl"[^>]*>/g) || []).filter(l => { const f = l.match(/ for="([^"]+)"/), i = l.match(/ id="([^"]+)"/); return !(f && h.includes(`id="${f[1]}"`)) && !(i && h.includes(`aria-labelledby="${i[1]}"`)); }), []);
+    chk(name + ": every field has a label", (h.match(/<(input|select) [^>]*>/g) || []).filter(f => { const i = f.match(/ id="([^"]+)"/); return !/aria-label=|type="checkbox"|type="file"/.test(f) && !(i && h.includes(`for="${i[1]}"`)); }), []);
+  });
+  Object.entries(sheets).forEach(([name, h]) => { const m = h.match(/role="dialog" aria-modal="true" aria-labelledby="(\w+)"/); chk(name + " sheet is a titled dialog", !!m && h.includes(`<p id="${m[1]}"`), true); });
+  t.UI.goalFormOpen = false; t.UI.presetFormOpen = false; t.UI.recurringOpen = false; t.UI.loanPay = null;
+  setTab("loans"); chk("the current tab is marked in the nav, sidebar and drawer", (root.innerHTML.match(/aria-current="page"/g) || []).length, 3);
+  chk("charts have a text version", t.groupedBars([{ key: "2026-10", income: 5, spent: 3, saved: 1 }]).includes("Oct income \u20B95, spent \u20B93, saved \u20B91"), true);
+  chk("a read-only row is not a button", [t.txnRow({ ...tx("expense", 1, "Food", "2026-10-01"), auto: true }, true).startsWith("<div"), t.txnRow(tx("expense", 1, "Food", "2026-10-01"), true).startsWith("<button")], [true, true]);
+
+  console.log("--- text contrast (WCAG AA, 4.5:1) ---");
+  const css = fs.readFileSync(path.join(SITE, "css", "style.css"), "utf8");
+  const vars = (re) => Object.fromEntries([...css.match(re)[1].matchAll(/--([\w-]+):\s*(#[0-9A-Fa-f]{6})/g)].map(m => [m[1], m[2]]));
+  const light = vars(/:root \{([^}]*)\}/), dark = { ...light, ...vars(/:root\[data-theme="dark"\] \{([^}]*)\}/) };
+  const lum = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  [["light", light], ["dark", dark]].forEach(([name, v]) => {
+    const low = [];
+    const need = (f, b, min) => { if (ratio(v[f], v[b]) < min) low.push(f + " on " + b + " " + ratio(v[f], v[b]).toFixed(2)); };
+    ["ink", "ink-soft", "ink-faint", "income", "expense", "saving", "loan", "withdraw", "brass", "danger"].forEach(f => { need(f, "card", 4.5); need(f, "paper", 4.5); });
+    ["ink-soft", "ink-faint"].forEach(f => need(f, "brass-tint", 4.5));
+    ["income", "expense", "saving", "loan", "withdraw", "brass"].forEach(f => need(f, f + "-tint", 4.5));
+    need("field-line", "card", 3); need("field-line", "paper", 3); need("brass-solid", "cover-bg", 4.5);
+    chk(name + " theme text is readable", low, []);
+  });
+}
+
+console.log("=== Quick add, category split, balance check ===");
+{ // today is Monday 12 Oct 2026
+  t.setDB({ goals:{}, recurring:[], txns:[ tx("expense",60,"Entertainment","2026-10-01",{note:"Xerox"}) ] });
+  const q = (s) => { const r = t.parseQuick(s); return r.error ? "refused" : [r.type, r.amount, r.date.slice(5), r.category, r.note]; };
+  chk("chai 20 yesterday", q("chai 20 yesterday"), ["expense",20,"10-11","Food","Chai"]);
+  chk("amount first, with a count", q("80 for 2 coffees"), ["expense",80,"10-12","Other","2 coffees"].map((x,i) => i === 3 ? q("80 for 2 coffees")[3] : x));
+  chk("commas, paise and rupee marks", [q("rent \u20B95,500.50")[1], q("shoes 1.5k")[1], q("bus 20/-")[1], q("pen Rs.10")[1], q("lunch 150rs")[1]], [5500.5,1500,20,10,150]);
+  chk("a marked amount beats a bigger number", q("flight 6789 rs 400")[1], 400);
+  chk("dates", [q("auto 50 friday")[2], q("auto 50 monday")[2], q("auto 50 12/9")[2], q("auto 50 3 oct")[2], t.parseQuick("auto 50 28 dec").date], ["10-09","10-05","09-12","10-03","2025-12-28"]);
+  chk("money in", q("got 500 from mom"), ["income",500,"10-12","Other","Mom"]);
+  chk("salary", q("salary 20000").slice(0,4), ["income",20000,"10-12","Salary"]);
+  chk("remembers the category you used before", q("xerox 5")[3], "Entertainment");
+  chk("no amount: still fills the rest", q("dinner with friends"), ["expense",0,"10-12","Food","Dinner with friends"]);
+  chk("ICICI style: 'X credited' after 'debited' is a payment", q("ICICI Bank Acct XX123 debited for Rs 598.10 on 10-Oct-26; Dominos Pizza credited. UPI:628312345678. Call 18002662 for dispute."), ["expense",598.1,"10-10","Food","Dominos Pizza"]);
+  chk("HDFC style", q("Sent Rs.250.00 From HDFC Bank A/C *1234 To ZOMATO LTD On 11/10/26 Ref 628412345678 Not You? Call 18002586161"), ["expense",250,"10-11","Food","ZOMATO LTD"]);
+  chk("SBI style (no Rs)", q("Dear UPI user A/C X1234 debited by 150.0 on date 09Oct26 trf to RAHUL KUMAR Refno 628212345678. If not u? call 1800111109. -SBI"), ["expense",150,"10-09","Other","RAHUL KUMAR"]);
+  chk("money received, balance ignored", q("Your a/c XX99 is credited with Rs.1,000.00 on 08-10-26 by PRIYA S. Avl Bal Rs.45,210.00"), ["income",1000,"10-08","Other","PRIYA S"]);
+  chk("balance written before the amount is ignored", q("Avl Bal Rs 9,000. Rs 75 debited from a/c XX12 on 08-10-26")[1], 75);
+  chk("OTPs, failed payments and requests are refused", ["123456 is your OTP for Rs 500 at Amazon. Do not share. -HDFC Bank", "Your UPI payment of Rs 500 has failed", "RAVI has requested money Rs 200 on UPI. On approval Rs 200 will be debited from your a/c"].map(q), ["refused","refused","refused"]);
+  chk("'never share OTP' at the end of a real payment is fine", q("Rs 40 debited from a/c XX12 on 08-10-26. Never share your OTP with anyone")[1], 40);
+
+  chk("category split adds up to the paisa", t.partsPlan(100.1, "Food", [{cat:"Shopping",amt:"33.37"},{cat:"Health",amt:"0.07"}]).parts, [{category:"Food",amount:66.66},{category:"Shopping",amount:33.37},{category:"Health",amount:0.07}]);
+  chk("impossible splits are refused", [[{cat:"Food",amt:"1"}],[{cat:"",amt:"1"}],[{cat:"Health",amt:""}],[{cat:"Health",amt:"100"}],[{cat:"Health",amt:"1"},{cat:"Health",amt:"2"}]].map(r => !!t.partsPlan(100, "Food", r).error), [true,true,true,true,true]);
+  t.setDB({ goals:{ accounts:[{id:"acc-bank",name:"Bank",opening:1000}], monthlyBudgets:{Shopping:100} }, recurring:[], txns:[] });
+  t.openForm("expense"); els.fAmount = { value:"650" }; els.fCategory = { value:"Food", options:[], insertAdjacentHTML(){} }; els.fDate = { value:"2026-10-12" }; els.fNote = { value:"Big Bazaar" }; els.fError = { style:{}, textContent:"" };
+  t.PARTS.on = true; t.PARTS.rows = [{},{}]; els.partCat0 = { value:"Shopping" }; els.partAmt0 = { value:"200" }; els.partCat1 = { value:"Health" }; els.partAmt1 = { value:"50" };
+  t.submitSheet();
+  chk("saved as one expense per category", t.DB.txns.map(x => [x.category, x.amount]), [["Food",400],["Shopping",200],["Health",50]]);
+  chk("the parts are linked and the account drops by the full amount", [new Set(t.DB.txns.map(x => x.groupId)).size, t.accountBalances()["acc-bank"]], [1, 350]);
+  t.csvStart("s.csv", "Date,Narration,Amount\n12/10/2026,BIG BAZAAR,-650");
+  chk("bank import recognises the whole purchase as already logged", t.csvCandidates()[0].duplicate, true); t.csvCancel();
+  const gid = t.DB.txns[0].groupId; t.DB.txns.push(tx("expense",5,"Food","2026-10-01")); t.deletePurchase(gid);
+  chk("the whole purchase can be deleted at once, leaving other entries", t.DB.txns.length, 1); t.doUndo(); t.DB.txns.pop();
+  t.PARTS.on = true; t.PARTS.rows = [{},{}]; t.openForm("expense"); t.PARTS.on = true; t.PARTS.rows = [{},{}]; t.submitSheet();
+  const n = t.DB.txns.length; t.doUndo(); chk("one Undo removes every part", n - t.DB.txns.length, 3);
+  for (const k of Object.keys(els)) if (/^part/.test(k)) delete els[k];
+
+  t.setDB({ goals:{ accounts:[{id:"acc-bank",name:"Bank",opening:1000},{id:"cc",name:"Card",opening:-300,credit:true}] }, recurring:[], txns:[ tx("expense",200,"Food","2026-10-01",{account:"acc-bank"}), tx("expense",500,"Rent","2026-10-20",{account:"acc-bank"}) ] });
+  chk("future entries don't count in today's balance", t.balanceToday("acc-bank"), 800);
+  const check = (id, v) => { t.openBalanceCheck(id); els.checkReal = { value: v }; els.checkError = { style:{} }; t.submitBalanceCheck(); };
+  check("acc-bank", "749.5");
+  chk("a shortfall becomes a dated expense; the starting balance is untouched", [t.DB.txns[0].type, t.DB.txns[0].amount, t.DB.txns[0].date, t.DB.goals.accounts[0].opening, t.balanceToday("acc-bank")], ["expense",50.5,"2026-10-12",1000,749.5]);
+  t.doUndo(); chk("...and can be undone", t.balanceToday("acc-bank"), 800);
+  check("cc", "250"); chk("credit card: you type what you owe", [t.DB.txns[0].type, t.DB.txns[0].amount, t.balanceToday("cc")], ["income",50,-250]);
+  const count = t.DB.txns.length; check("cc", "250"); chk("a match only records the check", [t.DB.txns.length, t.DB.goals.accounts[1].lastChecked], [count, "2026-10-12"]);
+  t.openBalanceCheck("cc"); els.checkReal = { value:"" }; t.submitBalanceCheck(); chk("empty is refused", els.checkError.style.display, "block"); t.UI.checkAcct = null;
+  const oldLoc = global.location, oldHist = global.history; global.location = { hash:"#add-income", pathname:"/", reload(){} }; global.history = { replaceState(){ location.hash = ""; } };
+  t.AUTH.user = null; t.openShortcut(); const waited = t.UI.showForm; t.AUTH.user = { uid:"u1", email:"a@b.c" }; t.AUTH.hasLocal = true; t.openShortcut();
+  chk("home-screen shortcut waits for sign-in, then opens the form once", [waited, t.UI.showForm, t.UI.formType, location.hash], [false, true, "income", ""]);
+  t.UI.showForm = false; location.hash = "#constructor"; t.openShortcut(); chk("unknown shortcuts do nothing", t.UI.showForm, false);
+  global.location = oldLoc; global.history = oldHist;
+}
+console.log("=== Security policy ===");
+{
+  const src = APP, html = HTML, sw = fs.readFileSync(path.join(SITE, "sw.js"), "utf8");
+  chk("every script on the page is also kept for offline use", SCRIPTS.filter(f => !sw.includes('"' + f.slice(3, -3) + '"')), []);
+  chk("no inline event code anywhere (the policy would block it)", [/\son[a-z]+=\\?["'`]/.test(src), /\son[a-z]+=/.test(html), /<script>/.test(html)], [false, false, false]);
+  const used = new Set(); for (const m of src.matchAll(/data-(?:click|change|input|submit)="([^"]*)/g)) for (const n of m[1].replace(/\$\{.*?(\}|$)/g, "").matchAll(/([A-Za-z]\w*)\(/g)) used.add(n[1]);
+  chk("every action used in a page is on the allowed list", [...used].filter(n => typeof t.ACTIONS[n] !== "function"), []);
+  let got = []; t.ACTIONS.probe = (...a) => got.push(a); const quiet = console.error; console.error = () => {};
+  t.runAction("probe('a-1', 2, this.value); probe(this.checked)", { value: "v", checked: true });
+  chk("arguments arrive as plain values", got, [["a-1", 2, "v"], [true]]);
+  got = []; t.runAction("probe(1);alert(1)", {}); t.runAction("constructor('x')", {}); t.runAction("probe(1)+x", {});
+  chk("anything else is refused, and nothing in it runs", got, []); console.error = quiet; delete t.ACTIONS.probe;
+}
 
 console.log("\n" + passes + " passed, " + fails + " failed");
 process.exit(fails ? 1 : 0);
