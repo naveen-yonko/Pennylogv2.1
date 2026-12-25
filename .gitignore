@@ -1,2 +1,4 @@
 firebase-init.js
 node_modules/
+dist/
+.claude/
