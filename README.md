@@ -73,6 +73,8 @@ Publish the rules again whenever that file changes. Deploying the app doesn't do
    | `FIREBASE_MESSAGING_SENDER_ID` | `messagingSenderId` |
    | `FIREBASE_APP_ID` | `appId` |
 
+3. Replace `pennylogv21.vercel.app` with your own address in `public/index.html`, `public/robots.txt` and `public/sitemap.xml`, so search results and link previews point to your copy.
+
 ### 3. Lock it down
 1. **Firebase → Authentication → Settings → Authorized domains:** add your Vercel domain.
 2. **Google Cloud Console → APIs & Services → Credentials:** open the browser key and limit it to your websites: your Vercel domain, your `*.firebaseapp.com` domain, and `localhost` for development.

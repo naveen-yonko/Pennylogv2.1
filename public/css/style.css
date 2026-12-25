@@ -138,6 +138,7 @@ label.fl { font-size: 11.5px; color: var(--ink-soft); margin: 0 0 5px; display: 
 .auth-mobile-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
 .auth-mobile-logo img { width: 36px; height: 36px; border-radius: 10px; }
 .auth-mobile-logo span { font-family: Georgia, serif; font-weight: 700; font-size: 16px; }
+.auth-about { font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); margin: -8px 0 22px; }
 .auth-eyebrow { font-size: 11px; letter-spacing: 0.08em; color: var(--ink-soft); text-transform: uppercase; margin: 0 0 6px; }
 .auth-title { font-size: 22px; font-weight: 700; margin: 0 0 22px; font-family: Georgia, serif; }
 .auth-field-wrap { position: relative; }
@@ -146,7 +147,7 @@ label.fl { font-size: 11.5px; color: var(--ink-soft); margin: 0 0 5px; display: 
 .auth-divider .line { flex: 1; height: 1px; background: var(--line); }
 @media (min-width: 720px) {
   .auth-brand-panel { display: flex; }
-  .auth-mobile-logo { display: none; }
+  .auth-mobile-logo, .auth-about { display: none; }
 }
 
 /* ---------- filter chips ---------- */

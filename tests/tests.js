@@ -1646,6 +1646,12 @@ console.log("=== Updates ===");
   t.ACTIONS.updateLater(); chk("the update message shows, and Later hides it", [on, els.updateBar.innerHTML], [true, ""]);
   t.UPDATE.ready = false; delete els.updateBar;
 }
+console.log("=== Sharing ===");
+{
+  const page = fs.readFileSync(path.join(SITE, "index.html"), "utf8"), site = (page.match(/rel="canonical" href="([^"]+)"/) || [])[1], img = (page.match(/og:image" content="([^"]+)"/) || [])[1];
+  chk("the link preview image has a full address and exists", [/^https:/.test(img), img.startsWith(site), fs.existsSync(path.join(SITE, img.slice(site.length)))], [true, true, true]);
+  chk("robots.txt and the sitemap point to the same site", [fs.readFileSync(path.join(SITE, "robots.txt"), "utf8").includes(site + "sitemap.xml"), fs.readFileSync(path.join(SITE, "sitemap.xml"), "utf8").includes("<loc>" + site + "</loc>")], [true, true]);
+}
 console.log("=== Security policy ===");
 {
   const src = APP, html = HTML, sw = fs.readFileSync(path.join(SITE, "sw.js"), "utf8");
