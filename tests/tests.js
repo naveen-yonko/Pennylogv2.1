@@ -21,7 +21,7 @@ const HTML = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
 const SCRIPTS = [...HTML.matchAll(/<script src="(js\/[^"]+)"/g)].map(m => m[1]).filter(f => f !== "js/theme.js");
 const APP = SCRIPTS.map(f => fs.readFileSync(path.join(SITE, f), "utf8")).join("\n"); // same files, same order as the page
 eval(APP + `
-;global.__t = { get DB(){return DB;}, setDB:(d)=>{DB=normalizeDB(d);}, UI, AUTH, computeStats, buildLedger, viewHome, viewHistory, viewList, viewIncome, viewGoals, viewSheet, viewTransferSheet, viewAccountsSheet, viewCategoriesCard, viewPresetsCard, viewAbout, viewLoans, viewLoanSheet, viewLoanPaySheet, homeLoansCard, safeToSpendCard, reconcileCard, render, accountBalances, openingTotal, acctName, savingCategories, catsFor, submitSheet, submitTransfer, openTransfer, openForm, openEdit, applyPreset, setSheetType, setSheetSource, submitPreset, deletePreset, addCategory, renameCategory, deleteCategory, addAccount, renameAccount, setAccountBalance, deleteAccount, makeDefaultAccount, setAccountCredit, logRecurring, doLogRecurring, exportCsv, onBudgetChange, submitWithdraw, viewWithdrawSheet, normalizeDB, txnRow, quickChips, setCatTab, viewTxns, submitGoal, renameGoal, deleteGoal, setGoalField, goalNameTaken, monthsUntil, goalCaption, loanStats, loanSuggestions, loanById, addMonthsIso, refreshLoanStatus, submitLoan, submitLoanPay, openLoanPay, undoLoanTxn, deleteLoan, overdrawMessage, updateCloseTotal, toggleLoanActivity, doSignOut, openLoans, openDebts, openLends, isLend, setLoanView, openLoanForm, doGoogleSignIn, friendlyAuthError, resetThisDevice, viewAuth, clearAllData, buildBackup, restoreFromText, fmtINR, inRange, fyRange, round2, histMatch, histResultsHtml, histActive, onHistFilter, clearHistFilters, statementHtml, printStatement, categoryBreakdownCard, incomeSpendCard, chartMonthsData, hasPin, get LOCK(){return LOCK;}, pinPress, pinBack, startSetPin, changePin, removePin, lockNow, pinCancel, setAutoLock, checkPin, viewLockScreen, viewSecurityCard, clearPinData, onVisibilityChange, themeMode, effectiveTheme, applyTheme, setTheme, viewAppearanceCard, takeSnap, showToast, doUndo, hideToast, budgetStatus, budgetAlertsCard, budgetPct, doDeleteTxn, deleteTransfer, doDeleteRecurring, get UNDO(){return UNDO;}, kindBlock, setFormKind, suggestKind, kindTotals, kindMonthly, stackedKindBars, needsWantsCard, untaggedCard, setKind, needsWantsTrendCard, loanPeople, viewPeople, togglePerson, reviewData, viewReview, setReviewYear, groupedBars, parseCsv, parseCsvDate, parseCsvAmount, guessHeaderRow, guessCsvMap, csvStart, csvCandidates, csvMapSet, csvOptSet, csvToggle, csvImportDo, viewCsvSheet, csvCancel, csvHeaderRowSet, onCsvFile, get CSV(){return CSV;}, editPreset, closePresetForm, openPresetForm, editRecurring, submitRecurring, openRecurringForm, closeRecurringForm, setRecFormType, viewRecurring, saveDB:()=>{}, realSaveDB: saveDB, get SYNC(){return SYNC;}, mergeData, mergeDB, sameData, sanitizeDB, flushSync, endSession, deleteMyAccount, submitAuth, doForgotPassword, renderSoon, authMessage, uid, viewDataCard, get SPLIT(){return SPLIT;}, splitPlan, splitBlock, toggleSplit, setSplitMode, addSplitPerson, removeSplitPerson, splitPreviewText, frequentEntries, freqBlock, applyFrequent, monthSpent, overallPct, onOverallBudgetChange, overallBudgetCard, monthForecast, forecastCard, netSavedFor, autoLogRecurring, skipRecurring, unskipRecurring, recurringMonthlyOut, ACTIONS, runAction, newsCard, closeNews, drawUpdateBar, get UPDATE(){return UPDATE;}, parseQuick, applyQuick, openShortcut, partsPlan, deletePurchase, get PARTS(){return PARTS;}, openBalanceCheck, submitBalanceCheck, updateBalanceGap, viewBalanceCheckSheet, balanceToday };`);
+;global.__t = { get DB(){return DB;}, setDB:(d)=>{DB=normalizeDB(d);}, UI, AUTH, computeStats, buildLedger, viewHome, viewHistory, viewList, viewIncome, viewGoals, viewSheet, viewTransferSheet, viewAccountsSheet, viewCategoriesCard, viewPresetsCard, viewSettings, viewLoans, viewLoanSheet, viewLoanPaySheet, homeLoansCard, safeToSpendCard, reconcileCard, render, accountBalances, openingTotal, acctName, savingCategories, catsFor, submitSheet, submitTransfer, openTransfer, openForm, openEdit, applyPreset, setSheetType, setSheetSource, submitPreset, deletePreset, addCategory, renameCategory, deleteCategory, addAccount, renameAccount, setAccountBalance, deleteAccount, makeDefaultAccount, setAccountCredit, logRecurring, doLogRecurring, exportCsv, onBudgetChange, submitWithdraw, viewWithdrawSheet, normalizeDB, txnRow, quickChips, setCatTab, viewTxns, submitGoal, renameGoal, deleteGoal, setGoalField, goalNameTaken, monthsUntil, goalCaption, loanStats, loanSuggestions, loanById, addMonthsIso, refreshLoanStatus, submitLoan, submitLoanPay, openLoanPay, undoLoanTxn, deleteLoan, overdrawMessage, updateCloseTotal, toggleLoanActivity, doSignOut, openLoans, openDebts, openLends, isLend, setLoanView, openLoanForm, doGoogleSignIn, friendlyAuthError, resetThisDevice, viewAuth, clearAllData, buildBackup, restoreFromText, fmtINR, inRange, fyRange, round2, histMatch, histResultsHtml, histActive, onHistFilter, clearHistFilters, statementHtml, printStatement, categoryBreakdownCard, incomeSpendCard, chartMonthsData, hasPin, get LOCK(){return LOCK;}, pinPress, pinBack, startSetPin, changePin, removePin, lockNow, pinCancel, setAutoLock, checkPin, viewLockScreen, viewSecurityCard, clearPinData, onVisibilityChange, themeMode, effectiveTheme, applyTheme, setTheme, viewAppearanceCard, takeSnap, showToast, doUndo, hideToast, budgetStatus, budgetAlertsCard, budgetPct, doDeleteTxn, deleteTransfer, doDeleteRecurring, get UNDO(){return UNDO;}, kindBlock, setFormKind, suggestKind, kindTotals, kindMonthly, stackedKindBars, needsWantsCard, untaggedCard, setKind, needsWantsTrendCard, loanPeople, viewPeople, togglePerson, reviewData, viewReview, setReviewYear, groupedBars, parseCsv, parseCsvDate, parseCsvAmount, guessHeaderRow, guessCsvMap, csvStart, csvCandidates, csvMapSet, csvOptSet, csvToggle, csvImportDo, viewCsvSheet, csvCancel, csvHeaderRowSet, onCsvFile, get CSV(){return CSV;}, editPreset, closePresetForm, openPresetForm, editRecurring, submitRecurring, openRecurringForm, closeRecurringForm, setRecFormType, viewRecurring, saveDB:()=>{}, realSaveDB: saveDB, get SYNC(){return SYNC;}, mergeData, mergeDB, sameData, sanitizeDB, flushSync, endSession, deleteMyAccount, submitAuth, doForgotPassword, renderSoon, authMessage, uid, viewDataCard, get SPLIT(){return SPLIT;}, splitPlan, splitBlock, toggleSplit, setSplitMode, addSplitPerson, removeSplitPerson, splitPreviewText, presetBlock, frequentEntries, applyFrequent, monthSpent, overallPct, onOverallBudgetChange, overallBudgetCard, monthForecast, forecastCard, netSavedFor, autoLogRecurring, skipRecurring, unskipRecurring, recurringMonthlyOut, ACTIONS, runAction, newsCard, closeNews, drawUpdateBar, get UPDATE(){return UPDATE;}, parseQuick, applyQuick, openShortcut, partsPlan, deletePurchase, get PARTS(){return PARTS;}, openBalanceCheck, submitBalanceCheck, updateBalanceGap, viewBalanceCheckSheet, balanceToday, sumAmount, catTiles, catsByUse, quickCategory, needsStart, balanceKnown, startCard, saveStart, skipStart, safeToSpend, showCategory, spendCalendarCard, showLoan, overdrawMessage, NAV, syncHistory, onBack, navWanted, parseCsv };`);
 const t = global.__t;
 let fails = 0, passes = 0;
 const chk = (name, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); ok ? passes++ : fails++; console.log((ok ? "PASS" : "FAIL") + "  " + name + (ok ? "" : "  -> got " + JSON.stringify(got) + ", wanted " + JSON.stringify(want))); };
@@ -63,7 +63,7 @@ chk("no clearance", s.monthClearance, 0);
 chk("carry = 6,000", s.openingCarry, 6000);
 chk("left over = 26,000", s.leftover, 26000);
 chk("spent = 0", s.monthExpense, 0);
-chk("History shows 'Balance brought forward'", t.viewHistory().includes("Balance brought forward"), true);
+chk("History shows what was left from last month", t.viewHistory().includes("Left over from"), true);
 
 console.log("--- D. two deficit months in a row ---");
 t.setDB({ goals:{}, recurring:[], txns:[ tx("income",1000,"Salary","2026-08-05"), tx("expense",1500,"Food","2026-08-10"), tx("expense",676,"Food","2026-09-10"), tx("income",20000,"Salary","2026-10-05") ]});
@@ -105,10 +105,10 @@ chk("past entries of a deleted goal stay selectable", t.savingCategories().inclu
 
 console.log("--- F. every page renders ---");
 t.setDB({ goals:{monthlyBudgets:{}}, recurring:[{id:"r1",type:"expense",amount:5000,category:"Rent",day:15,lastLoggedMonth:null}], txns:[ tx("income",14124,"Salary","2026-09-05"), tx("expense",13300,"Food","2026-09-20"), tx("income",20000,"Salary","2026-10-07") ]});
-for (const tab of ["home","income","expenses","savings","history","goals","about"]) { t.UI.tab=tab; root.innerHTML=""; t.render(); chk("render "+tab, root.innerHTML.length>500, true); }
+for (const tab of ["home","income","expenses","savings","history","goals","settings"]) { t.UI.tab=tab; root.innerHTML=""; t.render(); chk("render "+tab, root.innerHTML.length>500, true); }
 t.UI.tab="home"; t.render();
 chk("safe-to-spend card shown", root.innerHTML.includes("Safe to spend"), true);
-chk("home goals prompt when none", root.innerHTML.includes("Set up a goal"), true);
+t.UI.tab = "goals"; t.render(); chk("goals prompt when none", root.innerHTML.includes("No goals yet"), true);
 }
 
 {
@@ -143,7 +143,7 @@ chk("total cash in hand unchanged", s.cashInHand, 18824);
 chk("transfer is NOT income/expense", [s.monthIncome, s.monthExpense], [20000, 1176]);
 chk("left over unchanged by transfer", s.leftover, 18824);
 chk("history shows 'Bank / UPI → Cash'", t.viewHistory().includes("Bank / UPI \u2192 Cash"), true);
-chk("Transfers filter chip exists", t.viewHistory().includes("Transfers"), true);
+chk("Money moved filter chip exists", t.viewHistory().includes("setHistFilter('transfer')"), true);
 t.UI.histFilter = "transfer"; chk("transfer filter shows it", t.viewHistory().includes("ATM")||t.viewHistory().includes("Cash"), true);
 t.UI.histFilter = "all";
 els.tFrom={value:"acc-cash"}; els.tTo={value:"acc-cash"}; t.submitTransfer();
@@ -206,7 +206,7 @@ t.submitPreset();
 chk("custom preset added", t.DB.goals.presets.some(p=>p.label==="Salary bonus"&&p.type==="income"), true);
 chk("income chips show it", t.viewIncome(t.computeStats()).includes("Salary bonus"), true);
 t.deletePreset("pre-tea"); chk("preset deleted", t.DB.goals.presets.some(p=>p.id==="pre-tea"), false);
-chk("add-sheet shows presets only for new entries", t.viewSheet().includes("Quick fill"), true);
+chk("add-sheet shows presets only for new entries", t.viewSheet().includes("applyPreset("), true);
 
 console.log("--- F. custom categories ---");
 t.UI.catTab="expense"; els.newCatName={value:"Gym"}; t.addCategory();
@@ -244,7 +244,7 @@ t.DB.goals.accounts[1].opening = 5000;
 let s2 = t.computeStats();
 chk("opening balances count in cash in hand", s2.cashInHand, 6000);
 chk("left over matches cash with an opening balance", s2.leftover, 6000);
-chk("first month shows 'Opening balance' in History", t.viewHistory().includes("Opening balance"), true);
+chk("first month shows the starting balance in History", t.viewHistory().includes("Starting balance"), true);
 t.DB.goals.accounts[1].opening = -2000;
 s2 = t.computeStats();
 chk("negative opening balance still reconciles", s2.leftover, s2.cashInHand);
@@ -258,9 +258,9 @@ t.UI.showAccounts=false;
 
 console.log("--- H. every page + sheet renders ---");
 t.setDB({ goals:{monthlyBudgets:{}}, recurring:[{id:"r1",type:"expense",amount:5000,category:"Rent",day:15,lastLoggedMonth:null}], txns:[ tx("income",14124,"Salary","2026-09-05"), tx("expense",13300,"Food","2026-09-20"), tx("income",20000,"Salary","2026-10-07"), tx("transfer",500,"Transfer","2026-10-08",{from:"acc-bank",to:"acc-cash"}) ] });
-for (const tab of ["home","income","expenses","savings","history","goals","about"]) { t.UI.tab=tab; root.innerHTML=""; t.render(); chk("render "+tab, root.innerHTML.length>500, true); }
+for (const tab of ["home","income","expenses","savings","history","goals","settings"]) { t.UI.tab=tab; root.innerHTML=""; t.render(); chk("render "+tab, root.innerHTML.length>500, true); }
 t.UI.tab="home"; t.render(); chk("Home shows Accounts card with Transfer + Manage", root.innerHTML.includes("Accounts")&&root.innerHTML.includes("Transfer")&&root.innerHTML.includes("Manage"), true);
-t.UI.tab="goals"; t.render(); chk("Goals shows Categories + Quick add presets", root.innerHTML.includes("Categories")&&root.innerHTML.includes("Quick add presets"), true);
+t.UI.tab="settings"; t.render(); chk("Settings leads to Categories and Shortcuts", [root.innerHTML.includes("setTab('categories')"), root.innerHTML.includes("setTab('shortcuts')")], [true, true]);
 t.UI.showAccounts=true; t.UI.showTransfer=true; t.UI.showForm=true; t.UI.showWithdraw=true; t.UI.presetFormOpen=true; t.UI.recurringOpen=true; t.UI.recFormType="expense"; t.UI.catTab="income";
 root.innerHTML=""; t.render(); chk("all sheets + forms render together", root.innerHTML.length>3000, true);
 chk("withdraw sheet has account picker", t.viewWithdrawSheet().includes("wAccount"), true);
@@ -278,7 +278,7 @@ chk("left over 7,824 matches cash in hand", [s.leftover, s.cashInHand], [7824, 7
 chk("spent = 12,700 + 1,176 clearance", s.monthExpense, 13876);
 chk("'Saved this month' is no longer negative", s.monthSaving, 0);
 let home = t.viewHome(s);
-chk("withdrawal shown as a note instead", home.includes("withdrawn"), true);
+chk("withdrawal shown as a note instead", home.includes("taken out"), true);
 chk("savings rate never negative", t.safeToSpendCard(s).includes("savings rate 0%") && !t.safeToSpendCard(s).includes("savings rate -"), true);
 
 console.log("--- J. overdraft guards (Cash can't go below zero by accident) ---");
@@ -409,17 +409,17 @@ t.DB.goals.loans = []; mkLoan("Muthu", 10000, 2);
 chk("safe-to-spend subtracts loan interest already due", t.safeToSpendCard({ leftover: 5000, thisMonth:"2026-10", monthIncome:0, monthSaving:0 }).includes("loan interest still due"), true);
 
 console.log("--- O. About page, categories, pages ---");
-const about = t.viewAbout();
+const about = t.viewSettings();
 chk("About: correct repo link", about.includes("github.com/naveen-yonko/Pennylogv2.1/issues/new"), true);
 chk("About: real contact email, no placeholder", about.includes("mailto:naveen2992005@gmail.com") && !about.includes("example.com"), true);
-chk("About: current version", about.includes("Version 4.2"), true);
+chk("About: current version", about.includes("Version 5.0"), true);
 t.setDB({ goals:{expenseCats:["Food","Other"]}, recurring:[], txns:[] });
 chk("existing users get the built-in 'Loan interest' category", t.DB.goals.expenseCats.includes("Loan interest"), true);
 t.deleteCategory("expense", t.DB.goals.expenseCats.indexOf("Loan interest"));
 chk("...and it can't be deleted", t.DB.goals.expenseCats.includes("Loan interest"), true);
 t.setDB({ goals:{monthlyBudgets:{}}, recurring:[], txns:[ ...SEPT_OCT(), tx("transfer",500,"Transfer","2026-10-08",{from:"acc-bank",to:"acc-cash"}) ] });
 addLoan("Ravi", 2000, "2026-10-05", "monthly", 3, "acc-bank");
-for (const tab of ["home","income","expenses","savings","loans","history","goals","about"]) { t.UI.tab=tab; root.innerHTML=""; t.render(); chk("render "+tab, root.innerHTML.length>500, true); }
+for (const tab of ["home","income","expenses","savings","loans","history","goals","settings"]) { t.UI.tab=tab; root.innerHTML=""; t.render(); chk("render "+tab, root.innerHTML.length>500, true); }
 t.UI.tab="home"; t.render();
 chk("nav has a Loans tab", root.innerHTML.includes("setTab('loans')"), true);
 t.UI.histFilter = "loan"; chk("History 'Loans' filter shows loan entries", t.viewHistory().includes("Borrowed from Ravi"), true); t.UI.histFilter = "all";
@@ -501,6 +501,27 @@ offline = false; snapCb(snapOf(cloud)); await tick();
 chk("back online: both devices' entries are kept", [names(), cloud.txns.map(x => x.note).sort()], [["laptop","other device","phone"], ["laptop","other device","phone"]]);
 chk("nothing left to send", t.SYNC.dirty, false);
 
+console.log("--- Q3b. deleted things stay deleted ---");
+{
+  cloud = remoteTx(tx("expense",11,"Food","2026-10-01",{note:"keep"}), tx("expense",22,"Food","2026-10-01",{note:"bin"}));
+  const reopen = () => signIn("u1"); // app closed and opened again, everything was synced
+  snapCb(snapOf(cloud)); await tick(); reopen();
+  t.DB.txns = t.DB.txns.filter(x => x.note !== "bin"); t.realSaveDB(); await tick();
+  cloud = copy(cloud); cloud.txns.unshift(tx("expense",33,"Food","2026-10-02",{note:"other phone"}));
+  snapCb(snapOf(cloud)); await tick();
+  chk("an entry deleted before the cloud answers does not come back", [names(), cloud.txns.map(x => x.note).sort()], [["keep","other phone"], ["keep","other phone"]]);
+  reopen(); t.setDB({ goals:{}, recurring:[], txns:[] }); t.realSaveDB(); await tick(); snapCb(snapOf(cloud)); await tick();
+  chk("'Erase all my data' while offline really erases", [t.DB.txns.length, cloud.txns.length], [0, 0]);
+  cloud = remoteTx(tx("expense",11,"Food","2026-10-01",{note:"keep"})); snapCb(snapOf(cloud)); await tick(); reopen(); cloud = null; writes = 0; snapCb(snapOf(null)); await tick();
+  chk("an account deleted on another device is not recreated by this one", [t.DB.txns.length, writes], [0, 0]);
+  const oldLoc = global.location; let reloads = 0; global.location = { hash:"", reload(){ reloads++; } };
+  store["pennylog-owner"] = "someone-else"; store["pennylog-db-v1"] = "THEIRS"; t.DB.txns.unshift(tx("expense",1,"Food","2026-10-01")); t.realSaveDB(); await tick();
+  chk("a sleeping tab never writes into the next person's account", [store["pennylog-db-v1"], reloads > 0, writes], ["THEIRS", true, 0]);
+  global.location = oldLoc; store["pennylog-owner"] = "u1"; delete store["pennylog-db-v1"]; delete store["pennylog-sync-v1"];
+  cloud = remoteTx(tx("expense",70,"Food","2026-10-03",{note:"phone"})); signIn("u1"); snapCb(snapOf(cloud)); await tick();
+  store["pennylog-pin"] = "x"; const keepUser = "u1"; window.onAuthChange(null); chk("a session that ends by itself takes its PIN with it", store["pennylog-pin"], undefined);
+  signIn(keepUser); snapCb(snapOf(cloud)); await tick();
+}
 console.log("--- Q4. timing ---");
 beforeCommit = async () => { beforeCommit = null; t.DB.txns.unshift(tx("expense",5,"Food","2026-10-04",{note:"while saving"})); t.realSaveDB(); };
 t.DB.txns.unshift(tx("expense",6,"Food","2026-10-04",{note:"first"})); t.realSaveDB(); for (let k = 0; k < 4; k++) await tick();
@@ -533,7 +554,7 @@ t.setDB(dirty());
 chk("numbers saved as text become numbers; unusable rows are dropped", t.DB.txns.map(x => x.amount), [12.5, 10, 1]);
 chk("every id is safe and unique", [t.DB.txns, t.DB.recurring, t.DB.goals.custom, t.DB.goals.presets, t.DB.goals.loans, t.DB.goals.accounts].every(l => l.every(x => /^[\w-]{1,64}$/.test(x.id)) && new Set(l.map(x => x.id)).size === l.length), true);
 chk("an entry with no date gets a valid one, so its money isn't lost", /^\d{4}-\d{2}-\d{2}$/.test(t.DB.txns[1].date), true);
-let raw = false; for (const tab of ["home","income","expenses","savings","loans","history","goals","review","about"]) { t.UI.tab = tab; t.render(); if (/<img src=x|alert\(1\);\/\/'/.test(root.innerHTML)) raw = tab; } t.UI.tab = "home";
+let raw = false; for (const tab of ["home","income","expenses","savings","loans","history","goals","review","settings"]) { t.UI.tab = tab; t.render(); if (/<img src=x|alert\(1\);\/\/'/.test(root.innerHTML)) raw = tab; } t.UI.tab = "home";
 t.UI.showAccounts = true; t.render(); if (/<img src=x/.test(root.innerHTML)) raw = "accounts"; t.UI.showAccounts = false;
 chk("no page runs or breaks on it", raw, false);
 chk("cleaning twice changes nothing more", t.sameData(t.normalizeDB(copy(t.DB)), t.DB), true);
@@ -587,7 +608,7 @@ chk("accounts and categories back to the defaults", [t.DB.goals.accounts.map(a =
 chk("cash in hand is zero", t.computeStats().cashInHand, 0);
 await tick(); chk("the empty state was sent to the cloud", cloud.txns.length, 0);
 t.render(); chk("app renders after a reset", root.innerHTML.length > 500, true);
-chk("Goals page shows the Backup & reset card", (t.UI.tab = "goals", t.render(), root.innerHTML.includes("Clear all data") && root.innerHTML.includes("Download backup")), true);
+chk("Settings has backup and erase", (t.UI.tab = "settings", t.render(), root.innerHTML.includes("clearAllData()") && root.innerHTML.includes("exportBackup()")), true);
 
 console.log("--- T. backup & restore ---");
 loaded();
@@ -686,7 +707,7 @@ chk("net position says you owe 2,000 more", t.viewLoans(s).includes("You owe <st
 chk("add button matches the view", t.viewLoans(s).includes("openLoanForm('borrow')"), true);
 t.setLoanView("owed");
 chk("'Owed to me' view lists only what's owed to you", [t.viewLoans(s).includes("Ravi"), t.viewLoans(s).includes("Arun")], [false, true]);
-chk("...with a Lend money button", t.viewLoans(s).includes("openLoanForm('lend')") && t.viewLoans(s).includes("Lend money"), true);
+chk("...with an I lent money button", t.viewLoans(s).includes("openLoanForm('lend')") && t.viewLoans(s).includes("I lent money"), true);
 chk("borrow suggestions ignore money lent out", t.loanSuggestions(10000).canClose.map(c => c.l.lender), ["Ravi"]);
 t.UI.loanFormDir = "lend"; chk("lend form uses lend wording", t.viewLoanSheet().includes("Who did you lend to?"), true);
 t.UI.loanFormDir = "borrow"; chk("borrow form keeps its wording", t.viewLoanSheet().includes("Who did you borrow from?"), true);
@@ -708,10 +729,10 @@ chk("'lent before tracking' leaves balances alone", [t.computeStats().cashInHand
 
 console.log("--- Z. About page account card, login screen ---");
 t.AUTH.user = { uid:"u1", email:"me@example.org" };
-const ab = t.viewAbout();
+const ab = t.viewSettings();
 chk("About has Sign out, Reset this device and Erase all my data", ["Sign out", "Reset this device", "Erase all my data"].every(x => ab.includes(x)), true);
 chk("...and shows who is signed in", ab.includes("me@example.org"), true);
-t.AUTH.user = null; chk("signed-out About page has no account card", t.viewAbout().includes("Reset this device"), false);
+t.AUTH.user = null; chk("signed-out About page has no account card", t.viewSettings().includes("Reset this device"), false);
 chk("login screen offers Continue with Google", t.viewAuth().includes("Continue with Google"), true);
 chk("...above the email form", t.viewAuth().indexOf("Continue with Google") < t.viewAuth().indexOf('id="authEmail"'), true);
 chk("friendly messages for Google errors", [t.friendlyAuthError("auth/popup-closed-by-user"), t.friendlyAuthError("auth/popup-blocked").includes("pop-ups"), t.friendlyAuthError("auth/unauthorized-domain").includes("Authorized domains")], ["Google sign-in was cancelled.", true, true]);
@@ -765,7 +786,7 @@ t.setDB({ goals:{}, recurring:[], txns:[
   tx("expense",1500,"Transport","2026-10-05",{note:"Train pass",account:"acc-bank"}), tx("expense",900,"Food","2026-09-20",{note:"Dinner"}),
   tx("saving",2000,"PPF","2026-10-06",{source:"income"}), tx("income",15000,"Salary","2026-09-01") ]});
 Object.assign(t.UI, { histFilter:"all", histQ:"", histCat:"", histAcct:"", histFrom:"", histTo:"" });
-chk("no filters: carry rows still shown", t.viewHistory().includes("Closing"), true);
+chk("no filters: carry rows still shown", t.viewHistory().includes("Month end"), true);
 t.UI.histQ = "tea"; let h = t.histResultsHtml();
 chk("search finds a note", h.includes("Tea and samosa") && !h.includes("Train pass"), true);
 chk("search shows an entry count", h.includes("<strong style=\"color:var(--ink)\">1</strong> entry"), true);
@@ -778,7 +799,7 @@ t.UI.histCat = ""; t.UI.histFrom = "2026-10-01"; h = t.histResultsHtml();
 chk("date range excludes September", !h.includes("Dinner") && h.includes("Train pass"), true);
 t.UI.histTo = "2026-10-03"; h = t.histResultsHtml();
 chk("date range 1-3 Oct leaves salary and tea", h.includes("Tea and samosa") && !h.includes("Train pass"), true);
-chk("filtered view drops 'Closing' and carry rows", !h.includes("Closing") && !h.includes("Opening balance"), true);
+chk("filtered view drops the month end and carry rows", !h.includes("Month end") && !h.includes("Starting balance"), true);
 t.UI.histFrom = ""; t.UI.histTo = ""; t.UI.histAcct = "acc-bank"; h = t.histResultsHtml();
 chk("account filter keeps only that account", h.includes("Train pass") && !h.includes("Tea and samosa"), true);
 t.UI.histAcct = ""; t.UI.histCat = "Salary"; h = t.histResultsHtml();
@@ -823,15 +844,15 @@ await press("1234"); await press("1234");
 chk("matching PINs turn the lock on", [t.hasPin(), t.LOCK.mode], [true, null]);
 chk("PIN is not stored in plain text", !store["pennylog-pin"].includes("1234"), true);
 chk("checkPin accepts the right PIN only", [await t.checkPin("1234"), await t.checkPin("1235")], [true, false]);
-t.lockNow(); chk("Lock now shows the lock screen only", [t.LOCK.mode, root.innerHTML.includes("lock-screen"), root.innerHTML.includes("Cash in hand")], ["unlock", true, false]);
+t.lockNow(); chk("Lock now shows the lock screen only", [t.LOCK.mode, root.innerHTML.includes("lock-screen"), root.innerHTML.includes("navbar")], ["unlock", true, false]);
 await press("0000"); chk("wrong PIN stays locked and counts tries", [t.LOCK.mode, t.LOCK.error], ["unlock", "Wrong PIN. 4 tries left."]);
-await press("1234"); chk("right PIN unlocks the app", [t.LOCK.mode, root.innerHTML.includes("Cash in hand")], [null, true]);
+await press("1234"); chk("right PIN unlocks the app", [t.LOCK.mode, root.innerHTML.includes("navbar")], [null, true]);
 t.lockNow();
 for (let i = 0; i < 5; i++) await press("9999");
 chk("5 wrong tries lock you out for a while", t.LOCK.error.includes("Too many attempts"), true);
 await press("1234"); chk("even the right PIN is refused during lockout", t.LOCK.mode, "unlock");
 chk("lockout survives a reload (saved on device)", !!store["pennylog-pin-lockout"], true);
-t.LOCK.until = 0; await press("1234"); chk("after the wait the right PIN works again", t.LOCK.mode, null);
+t.LOCK.until = 0; { const o = JSON.parse(store["pennylog-pin-lockout"] || "null"); if (o) store["pennylog-pin-lockout"] = JSON.stringify({ ...o, until: t.LOCK.until }); } await press("1234"); chk("after the wait the right PIN works again", t.LOCK.mode, null);
 chk("lockout record cleared on success", store["pennylog-pin-lockout"], undefined);
 t.changePin(); await press("1111"); chk("change PIN: wrong current PIN is rejected", t.LOCK.mode, "verifyChange");
 await press("1234"); chk("change PIN: right current PIN moves to new PIN", t.LOCK.mode, "set1");
@@ -863,7 +884,7 @@ t.setTheme("dark"); chk("Dark is stored and applied", [store["pennylog-theme"], 
 global.matchMedia = () => ({ matches: false });
 t.setTheme("auto"); chk("back to Auto follows a light system", attrs["data-theme"], "light");
 store["pennylog-theme"] = "nonsense"; chk("junk value falls back to Auto", t.themeMode(), "auto");
-t.setTheme("dark"); chk("About has the Appearance card with the current choice highlighted", t.viewAbout().includes("Appearance") && /chip on[^>]*>Dark/.test(t.viewAbout()), true);
+t.setTheme("dark"); chk("About has the Appearance card with the current choice highlighted", t.viewSettings().includes("Appearance") && /chip on[^>]*>Dark/.test(t.viewSettings()), true);
 chk("signing out keeps the theme choice", (() => { t.AUTH.user = { uid:"u1", email:"a@b.c" }; window.__fb.signOut = () => {}; t.doSignOut(); return store["pennylog-theme"]; })(), "dark");
 const css = fs.readFileSync(path.join(SITE, "css", "style.css"), "utf8");
 const rootBlock = css.match(/:root \{([^}]*)\}/)[1], darkBlock = css.match(/:root\[data-theme="dark"\] \{([^}]*)\}/)[1];
@@ -881,7 +902,7 @@ console.log("--- budget alerts ---");
 let bs = t.budgetStatus(t.computeStats());
 chk("Food (90%) and Transport (120%) are flagged, worst first", bs.map(b => [b.cat, Math.round(b.pct), b.over]), [["Transport",120,true],["Food",90,false]]);
 let home = t.viewHome(t.computeStats());
-chk("Home shows the alerts with 'over' and '% used'", home.includes("Budget alerts") && home.includes(t.fmtINR(100) + " over") && home.includes("90% used"), true);
+chk("Home shows the budgets with 'over' and '% used'", home.includes("Budget this month") && home.includes(t.fmtINR(100) + " over") && home.includes("90% used"), true);
 t.DB.goals.monthlyBudgets = { Food: 5000 };
 chk("under 80%: no alert card", t.budgetAlertsCard(t.computeStats()), "");
 t.DB.goals.monthlyBudgets = { Food: 0 };
@@ -890,16 +911,16 @@ t.DB.goals.monthlyBudgets = { Food: 1500 };
 chk("budgetPct for a budgeted category", Math.round(t.budgetPct("Food")), 60);
 chk("budgetPct is null without a budget", t.budgetPct("Other"), null);
 const addExpense = (amt) => { t.UI.showForm=true; t.UI.formType="expense"; t.UI.formSource="income"; t.UI.formAccount="acc-bank"; t.UI.editingId=null;
-  els.fAmount={value:String(amt)}; els.fCategory={value:"Food"}; els.fDate={value:"2026-10-12"}; els.fNote={value:""}; els.fError={style:{},textContent:""}; t.submitSheet(); };
+  els.fAmount={value:String(amt), focus(){}}; els.fCategory={value:"Food"}; els.fDate={value:"2026-10-12"}; els.fNote={value:""}; els.fError={style:{},textContent:""}; t.submitSheet(); };
 t.hideToast(); addExpense(400);
-chk("crossing 80% shows a notice (no undo button)", [els.toast.className, els.toast.innerHTML.includes("used 87% of its monthly budget"), els.toast.innerHTML.includes("Undo")], ["toast show", true, false]);
+chk("a save is confirmed with Undo, and says when 80% is crossed", [els.toast.innerHTML.includes("Added \u20B9400"), els.toast.innerHTML.includes("used 87% of its monthly budget"), els.toast.innerHTML.includes("Undo")], [true, true, true]);
 t.hideToast(); addExpense(10);
-chk("already past 80%: no repeat notice", els.toast.className, "toast");
+chk("already past 80%: no repeat notice", els.toast.innerHTML.includes("budget"), false);
 addExpense(300);
 chk("crossing 100% says over budget", els.toast.innerHTML.includes("Food is over its monthly budget"), true);
 t.setDB({ goals:{}, recurring:[], txns:[ tx("expense",50,"Food","2026-10-02") ] });
 t.hideToast(); addExpense(60);
-chk("no budget set: no notice", els.toast.className, "toast");
+chk("no budget set: no notice", els.toast.innerHTML.includes("budget"), false);
 
 console.log("--- undo ---");
 t.setDB({ goals:{ custom:[{ id:"g1", name:"Bike", target:5000 }] }, recurring:[{ id:"r1", type:"expense", amount:99, category:"Food", title:"Netflix", day:5 }], txns:[ tx("expense",150,"Food","2026-10-04",{ id:"e1" }), tx("expense",70,"Food","2026-10-05",{ id:"e2" }) ] });
@@ -916,7 +937,7 @@ t.setDB({ goals: t.DB.goals, recurring: t.DB.recurring, txns: t.DB.txns }); // u
 t.DB.txns.push(tx("expense",5,"Food","2026-10-06")); t.DB.goals.custom = t.DB.goals.custom; t.saveDB && 0;
 els.fAmount={value:"20"}; els.fCategory={value:"Food"}; els.fDate={value:"2026-10-07"}; els.fNote={value:""}; els.fError={style:{},textContent:""};
 t.UI.showForm=true; t.UI.formType="expense"; t.UI.formAccount="acc-bank"; t.UI.editingId=null; t.submitSheet();
-chk("saving anything else retires the Undo (it would erase that change)", t.UNDO, null);
+chk("saving anything else replaces the Undo, so it can only take back the newest change", JSON.parse(t.UNDO.snap).txns.some(x => x.date === "2026-10-06"), true);
 t.setDB({ goals:{ custom:[{ id:"g1", name:"Bike", target:5000 }] }, recurring:[{ id:"r1", type:"expense", amount:99, category:"Food", title:"Netflix", day:5 }], txns:[] });
 t.deleteGoal("g1");
 chk("goal removed without a prompt, with Undo", [t.DB.goals.custom.length, els.toast.innerHTML.includes("Goal removed")], [0, true]);
@@ -949,7 +970,7 @@ t.submitPreset();
 chk("saving changes updates the same preset (no duplicate)", t.DB.goals.presets.map(p => [p.id, p.label, p.amount]), [["p1","Chai",20]]);
 chk("form closes after saving", [t.UI.presetFormOpen, t.UI.editingPresetId], [false, null]);
 els.presetLabel.value = ""; t.editPreset("p1"); t.submitPreset();
-chk("empty name is still rejected while editing", [els.presetError.textContent, t.DB.goals.presets[0].label], ["Give the preset a name.", "Chai"]);
+chk("empty name is still rejected while editing", [els.presetError.textContent, t.DB.goals.presets[0].label], ["Give the shortcut a name.", "Chai"]);
 t.closePresetForm(); t.openPresetForm();
 chk("'Add a preset' after an edit starts blank", [t.UI.editingPresetId, t.viewPresetsCard().includes('value="Chai"')], [null, false]);
 els.presetLabel = { value: "Salary" }; els.presetAmount = { value: "30000" }; els.presetType = { value: "income" }; els.presetCategory = { value: "Salary" };
@@ -971,7 +992,7 @@ t.doLogRecurring(ri.id);
 const incTx = t.DB.txns.find(x => x.note === "Stipend");
 chk("logging it adds an income entry into that account", [incTx.type, incTx.amount, incTx.account], ["income", 30000, "acc-bank"]);
 chk("month income now includes it", t.computeStats().monthIncome >= 30000, true);
-chk("it shows as Logged", t.viewRecurring(t.computeStats().thisMonth).includes("Logged"), true);
+chk("it shows as Received", t.viewRecurring(t.computeStats().thisMonth).includes("Received"), true);
 
 console.log("--- editing recurring items ---");
 t.setDB({ goals:{}, recurring:[{ id:"r9", type:"saving", source:"external", amount:5000, category:"PPF", day:10, note:"SIP", lastLoggedMonth:"2026-09" }], txns:[] });
@@ -1291,7 +1312,7 @@ fresh({ presets: [{ id: "p1", label: "Tea", amount: 30, type: "expense", categor
 ], [{ id: "r", type: "expense", amount: 500, category: "Utilities", day: 1, note: "WiFi" }]);
 let fr = t.frequentEntries("expense");
 chk("3+ in 90 days, no presets, recurring, loans or old ones; typical amount", fr.map(f => [f.category, f.label.trim(), f.amount, f.count]), [["Food", "masala  dosa", 40, 5], ["Transport", "O'Auto <b>", 80, 3]]);
-t.UI.formType = "expense"; t.UI.editingId = null; const fb = t.freqBlock("expense");
+t.UI.formType = "expense"; t.UI.editingId = null; const fb = t.presetBlock("expense");
 chk("chips use an index and escape text", fb.includes('data-click="applyFrequent(1)"') && fb.includes("O&#39;Auto &lt;b&gt;") && !fb.includes("<b>"), true);
 els.fAmount = { value: "" }; els.fNote = { value: "" }; els.fCategory = { value: "Food", options: [], insertAdjacentHTML() {} };
 t.applyFrequent(1); chk("tapping one fills the form", [els.fAmount.value, els.fNote.value, els.fCategory.value, t.UI.formKind], [80, "O'Auto <b>", "Transport", "want"]);
@@ -1309,9 +1330,9 @@ add(120); chk("toast at 80%", els.toast.innerHTML.includes("used 82% of your tot
 chk("Home alert at 80%", t.viewHome(t.computeStats()).includes("Total budget"), true);
 add(200); chk("toast when over", els.toast.innerHTML.includes("over your total monthly budget"), true);
 chk("alert says how much over", t.budgetAlertsCard(t.computeStats()).includes("\u20B920 over"), true);
-t.hideToast(); els.toast.innerHTML = ""; add(10); chk("no repeat once over", els.toast.innerHTML, "");
+t.hideToast(); els.toast.innerHTML = ""; add(10); chk("no repeat once over", els.toast.innerHTML.includes("budget"), false);
 fresh({ overallBudget: 1000, accounts: [{ ...CASH }, { ...BANK, opening: 0 }] }, [tx("expense", 5000, "Food", "2026-09-10"), tx("expense", 100, "Food", "2026-10-02")]);
-chk("Previous balance is not counted (5,000 carried over)", [t.computeStats().monthClearance, Math.round(t.overallPct()), t.budgetStatus(t.computeStats())], [5000, 10, []]);
+chk("Previous balance is not counted (5,000 carried over)", [t.computeStats().monthClearance, Math.round(t.overallPct()), t.budgetStatus(t.computeStats())[0].spent], [5000, 10, 100]);
 delete els.toast;
 
 console.log("--- month-end forecast (today is 12 Oct, 19 days left) ---");
@@ -1561,7 +1582,7 @@ console.log("=== Speed and accessibility ===");
   });
   Object.entries(sheets).forEach(([name, h]) => { const m = h.match(/role="dialog" aria-modal="true" aria-labelledby="(\w+)"/); chk(name + " sheet is a titled dialog", !!m && h.includes(`<p id="${m[1]}"`), true); });
   t.UI.goalFormOpen = false; t.UI.presetFormOpen = false; t.UI.recurringOpen = false; t.UI.loanPay = null;
-  setTab("expenses"); chk("the current tab is marked in the nav, sidebar and drawer", (root.innerHTML.match(/aria-current="page"/g) || []).length, 3);
+  setTab("expenses"); chk("the current tab is marked in the bottom menu and sidebar", (root.innerHTML.match(/aria-current="page"/g) || []).length, 2);
   setTab("loans"); chk("a page under More is marked in the sidebar and drawer", (root.innerHTML.match(/aria-current="page"/g) || []).length, 2);
   chk("charts have a text version", t.groupedBars([{ key: "2026-10", income: 5, spent: 3, saved: 1 }]).includes("Oct income \u20B95, spent \u20B93, saved \u20B91"), true);
   chk("a read-only row is not a button", [t.txnRow({ ...tx("expense", 1, "Food", "2026-10-01"), auto: true }, true).startsWith("<div"), t.txnRow(tx("expense", 1, "Food", "2026-10-01"), true).startsWith("<button")], [true, true]);
@@ -1634,6 +1655,47 @@ console.log("=== Quick add, category split, balance check ===");
   chk("home-screen shortcut waits for sign-in, then opens the form once", [waited, t.UI.showForm, t.UI.formType, location.hash], [false, true, "income", ""]);
   t.UI.showForm = false; location.hash = "#constructor"; t.openShortcut(); chk("unknown shortcuts do nothing", t.UI.showForm, false);
   global.location = oldLoc; global.history = oldHist;
+}
+console.log("=== 5.0: easier entry, Home and settings ===");
+{
+  chk("sums in the amount box", ["120+45", "100-20*2", "10/4", "1,200", "\u20B950 + 25.5", "5\u00D73", "60+", "", "0.1+0.2"].map(t.sumAmount), [165, 60, 2.5, 1200, 75.5, 15, 60, 0, 0.3]);
+  chk("anything else is refused, never run", ["abc", "1e5", "5/0", "--5", "alert(1)", "1..2", "2**3", "+5"].map(x => isNaN(t.sumAmount(x))), [true, true, true, true, true, true, true, true]);
+  const many = Array.from({ length: 4 }, (_, i) => tx("expense", 10, "Health", "2026-10-0" + (i + 1)));
+  t.setDB({ goals:{}, recurring:[], txns: many });
+  chk("the categories you use most come first, Other near the end", [t.catsByUse("expense")[0], t.catsByUse("expense").slice(-2)], ["Health", ["Other", "Loan interest"]]);
+  const tiles = t.catTiles("expense", ""); chk("tiles: seven and More, nothing chosen for you", [(tiles.match(/data-cat=/g) || []).length, tiles.includes("showAllCats()"), tiles.includes('aria-pressed="true"')], [7, true, false]);
+  t.setDB({ goals:{ expenseCats:["<b>\"x'"] }, recurring:[], txns:[] }); chk("category names are escaped in tiles", t.catTiles("expense", "").includes("<b>"), false);
+  els.fAmount = { value:"100+50", focus(){} }; els.fCategory = { value:"" }; els.fDate = { value:"2026-10-12" }; els.fNote = { value:"" }; els.fError = { style:{}, textContent:"" };
+  t.setDB({ goals:{}, recurring:[], txns:[] }); t.UI.editingId = null; t.UI.formType = "expense"; t.UI.formAccount = "acc-bank"; CONFIRM = false;
+  t.submitSheet(); chk("a category must be picked", [t.DB.txns.length, els.fError.textContent], [0, "Pick a category."]);
+  els.fCategory.value = "Food"; t.submitSheet(); CONFIRM = true;
+  chk("a new user's first expense saves without a below-zero warning", t.DB.txns.map(x => x.amount), [150]);
+  chk("...and Home shows no minus account balance", t.viewHome(t.computeStats()).includes("below zero"), false);
+  t.DB.goals.accounts[0].opening = 10; chk("...but once balances are known the warning is back", t.overdrawMessage("acc-bank", 500).includes("take it to"), true);
+
+  t.setDB({ goals:{}, recurring:[], txns:[] }); chk("an empty account is asked for its balance", [t.needsStart(), t.viewHome(t.computeStats()).includes("saveStart()")], [true, true]);
+  els.start0 = { value:"500" }; els.start1 = { value:"12000.50" }; els.startBudget = { value:"8000" }; const ids = t.DB.goals.accounts.map(a => a.id); t.saveStart();
+  chk("starting balances and budget are saved", [t.accountBalances()[ids[0]], t.accountBalances()[ids[1]], t.DB.goals.overallBudget, t.needsStart()], [500, 12000.5, 8000, false]);
+  t.setDB({ goals:{}, recurring:[], txns:[] }); t.skipStart(); chk("Skip is remembered", [t.needsStart(), t.balanceKnown(), t.viewHome(t.computeStats()).includes("showStart()")], [false, false, true]);
+  ["start0","start1","startBudget"].forEach(k => delete els[k]);
+
+  t.setDB({ goals:{ accounts:[{ id:"acc-bank", name:"Bank", opening:80000 }], overallBudget:20000 }, recurring:[], txns:[ tx("expense",19000,"Food","2026-10-02") ] });
+  let sts = t.safeToSpend(t.computeStats()); chk("safe to spend never exceeds what is left of the budget", [sts.byBudget, sts.room, sts.perDay], [true, 1000, 50]);
+  t.DB.goals.overallBudget = 0; sts = t.safeToSpend(t.computeStats()); chk("without a budget it uses your money, as before", [sts.byBudget, sts.perDay], [false, 3050]);
+  t.DB.goals.overallBudget = 10000; chk("over budget: nothing left to spend", t.safeToSpend(t.computeStats()).perDay, 0);
+
+  t.UI.tab = "home"; t.showCategory({ getAttribute: () => "Food" }); chk("tapping a category opens this month's entries for it", [t.UI.tab, t.UI.histCat, t.UI.histFrom, t.UI.histTo], ["history", "Food", "2026-10-01", "2026-10-31"]); t.clearHistFilters();
+  store["pennylog-pin-lockout"] = JSON.stringify({ fails: 5, until: Date.now() + 30000 }); store["pennylog-pin"] = "{}"; t.LOCK.fails = 0; t.LOCK.until = 0; t.LOCK.mode = "unlock"; t.LOCK.entry = "";
+  await t.pinPress("1"); chk("wrong PIN tries are shared by all tabs", [t.LOCK.fails, t.LOCK.entry, t.LOCK.error.includes("Too many")], [5, "", true]);
+  delete store["pennylog-pin-lockout"]; delete store["pennylog-pin"]; t.LOCK.fails = 0; t.LOCK.until = 0; t.LOCK.mode = null; t.LOCK.error = "";
+  const cal = t.spendCalendarCard(); chk("calendar: 31 days, one with spending", [(cal.match(/cal-day/g) || []).length, (cal.match(/showDay\(/g) || []).length, cal.includes("showDay('2026-10-02')")], [31, 1, true]);
+  const wasHist = global.history, log = []; global.history = { pushState: () => log.push("push"), go: (n) => log.push("go" + n), replaceState(){} };
+  t.LOCK.mode = null; t.NAV.depth = 0; t.NAV.busy = false; t.UI.tab = "home"; t.render(); t.UI.tab = "categories"; t.render();
+  chk("a page inside Settings is two steps from leaving", [log, t.NAV.depth], [["push","push"], 2]);
+  t.onBack({ state: { depth: 1 } }); const one = t.UI.tab; t.onBack({ state: { depth: 0 } });
+  chk("Back goes to Settings, then Home", [one, t.UI.tab, t.NAV.depth], ["settings", "home", 0]);
+  if (wasHist === undefined) delete global.history; else global.history = wasHist;
+  const t0 = Date.now(); t.parseCsv(" ".repeat(50000) + "x" + '"'.repeat(50000)); chk("a hostile CSV can't freeze the app", Date.now() - t0 < 2000, true);
 }
 console.log("=== Updates ===");
 {

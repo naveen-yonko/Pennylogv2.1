@@ -16,14 +16,14 @@ function viewAuth() {
       <div>
         <div class="auth-brand-feature">${icon('repeat',16)} Recurring bills logged automatically</div>
         <div class="auth-brand-feature">${icon('shield',16)} 80C tax-saving progress built in</div>
-        <div class="auth-brand-feature">${icon('download',16)} Withdraw from savings anytime</div>
+        <div class="auth-brand-feature">${icon('download',16)} Take money from savings anytime</div>
       </div>
     </div>
     <div class="auth-card">
       <div class="auth-mobile-logo"><img src="icons/icon-192.png" alt="PennyLog"/><span>PennyLog</span></div>
       <p class="auth-about">Track what you earn, spend, save and owe. Free, on phone and computer.</p>
       <p class="auth-eyebrow">${isLogin?"Welcome back":"Get started"}</p>
-      <p class="auth-title">${isLogin?"Log in to your ledger":"Create your account"}</p>
+      <p class="auth-title">${isLogin?"Log in":"Create your account"}</p>
       <button type="button" class="btn-google" data-click="doGoogleSignIn()"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg> Continue with Google</button>
       <div class="auth-divider"><div class="line"></div><span>or use email</span><div class="line"></div></div>
       <form data-submit="submitAuth()" novalidate>
@@ -35,16 +35,16 @@ function viewAuth() {
             <button type="button" class="auth-toggle-pw" data-click="togglePwVisible()" aria-label="Toggle password visibility">${icon(pwIcon,17)}</button>
           </div>
         </div>
-        <p id="authMsg" role="status" style="font-size:12px;color:var(--danger);margin:0;${AUTH.error ? "" : "display:none"}">${esc(AUTH.error)}</p>
+        <p id="authMsg" role="status" style="font-size:13px;color:var(--danger);margin:0;${AUTH.error ? "" : "display:none"}">${esc(AUTH.error)}</p>
       </div>
       <button type="submit" class="btn-primary" style="margin-top:18px">${isLogin?"Log in":"Sign up"}</button>
       </form>
       <div class="auth-divider"><div class="line"></div></div>
       <div style="display:flex;justify-content:space-between;margin-top:6px">
-        <button data-click="toggleAuthMode()" style="background:none;border:none;color:var(--ink-soft);font-size:12.5px;cursor:pointer;padding:0;font-family:inherit">${isLogin?"Need an account? Sign up":"Have an account? Log in"}</button>
-        ${isLogin ? `<button data-click="doForgotPassword()" style="background:none;border:none;color:var(--ink-soft);font-size:12.5px;cursor:pointer;padding:0;font-family:inherit">Forgot password?</button>` : ""}
+        <button data-click="toggleAuthMode()" style="background:none;border:none;color:var(--ink-soft);font-size:13.5px;cursor:pointer;padding:0;font-family:inherit">${isLogin?"Need an account? Sign up":"Have an account? Log in"}</button>
+        ${isLogin ? `<button data-click="doForgotPassword()" style="background:none;border:none;color:var(--ink-soft);font-size:13.5px;cursor:pointer;padding:0;font-family:inherit">Forgot password?</button>` : ""}
       </div>
-      <p style="font-size:11px;color:var(--ink-faint);margin:18px 0 0">Your data is stored under this account and synced automatically across any device where you log in.</p>
+      <p style="font-size:12px;color:var(--ink-faint);margin:18px 0 0">Your data is kept in Google Firebase under your login and syncs between your devices. It isn't end-to-end encrypted, so the person who runs PennyLog could technically see it.</p>
     </div>
   </div></div>`;
 }
@@ -81,8 +81,15 @@ function submitAuth() {
   const { auth, signInWithEmailAndPassword, createUserWithEmailAndPassword } = window.__fb;
   const action = AUTH.mode === "login" ? signInWithEmailAndPassword : createUserWithEmailAndPassword;
   AUTH.busy = true; authMessage("");
-  return action(auth, email, password).then(() => { AUTH.busy = false; AUTH.email = ""; AUTH.error = ""; }, (e) => { AUTH.busy = false; authMessage(friendlyAuthError(e && e.code)); });
+  const signup = AUTH.mode === "signup";
+  return action(auth, email, password).then((r) => { if (signup && r && r.user) sendConfirmation(r.user); AUTH.busy = false; AUTH.email = ""; AUTH.error = ""; }, (e) => { AUTH.busy = false; authMessage(friendlyAuthError(e && e.code)); });
 }
+// A mistyped email would let a stranger reset the password, so new accounts get a link to confirm it
+function sendConfirmation(user) {
+  const send = window.__fb && window.__fb.sendEmailVerification; if (!send) return Promise.resolve();
+  return send(user).then(() => showToast("We sent a link to " + user.email + ". Open it to confirm your email."), (e) => showToast(friendlyAuthError(e && e.code)));
+}
+function resendConfirmation() { if (AUTH.user) sendConfirmation(AUTH.user); }
 function friendlyAuthError(code) {
   const map = {
     "auth/invalid-email": "That email doesn't look right.",

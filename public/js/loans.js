@@ -26,19 +26,19 @@ function viewPeople() {
   const toYou = people.reduce((a, p) => a + p.owedToYou, 0), youOwe = people.reduce((a, p) => a + p.youOwe, 0);
   let html = `<div class="card">${sectionLabel("Across all people", "rupee")}
     <div style="display:flex;gap:12px">
-      <div style="flex:1"><p style="font-size:11.5px;color:var(--ink-soft);margin:0">Owed to you</p><p class="num" style="font-size:20px;font-weight:700;margin:2px 0 0;color:var(--saving)">${fmtINR(toYou)}</p></div>
-      <div style="flex:1"><p style="font-size:11.5px;color:var(--ink-soft);margin:0">You owe</p><p class="num" style="font-size:20px;font-weight:700;margin:2px 0 0;color:var(--danger)">${fmtINR(youOwe)}</p></div>
+      <div style="flex:1"><p style="font-size:12.5px;color:var(--ink-soft);margin:0">Owed to you</p><p class="num" style="font-size:20px;font-weight:700;margin:2px 0 0;color:var(--saving)">${fmtINR(toYou)}</p></div>
+      <div style="flex:1"><p style="font-size:12.5px;color:var(--ink-soft);margin:0">You owe</p><p class="num" style="font-size:20px;font-weight:700;margin:2px 0 0;color:var(--danger)">${fmtINR(youOwe)}</p></div>
     </div></div>`;
   people.forEach(p => {
     const open = UI.personOpen === p.key;
     const status = p.openCount === 0 ? { t: "All settled", c: "var(--ink-faint)" } : p.net > 0 ? { t: "Owes you " + fmtINR(p.net), c: "var(--saving)" } : p.net < 0 ? { t: "You owe " + fmtINR(-p.net), c: "var(--danger)" } : { t: "Even", c: "var(--ink-soft)" };
     html += `<div class="card" style="padding:14px 16px">
       <button aria-expanded="${open}" data-click="togglePerson('${encodeURIComponent(p.key).replace(/'/g, "%27")}')" style="all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%">
-        <span style="min-width:0"><span style="display:block;font-size:14px;font-weight:700">${esc(p.name)}</span><span style="display:block;font-size:11.5px;color:var(--ink-soft)">${p.openCount} open \u00b7 ${p.closedCount} settled</span></span>
-        <span class="num" style="font-size:13.5px;font-weight:700;color:${status.c};flex-shrink:0">${status.t}</span>
+        <span style="min-width:0"><span style="display:block;font-size:15px;font-weight:700">${esc(p.name)}</span><span style="display:block;font-size:12.5px;color:var(--ink-soft)">${p.openCount} open \u00b7 ${p.closedCount} settled</span></span>
+        <span class="num" style="font-size:15px;font-weight:700;color:${status.c};flex-shrink:0">${status.t}</span>
       </button>`;
     if (open) {
-      const line = (l, v, c) => `<div style="display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0"><span style="color:var(--ink-soft)">${l}</span><span class="num" style="font-weight:600;color:${c || "var(--ink)"}">${v}</span></div>`;
+      const line = (l, v, c) => `<div style="display:flex;justify-content:space-between;font-size:13.5px;padding:3px 0"><span style="color:var(--ink-soft)">${l}</span><span class="num" style="font-weight:600;color:${c || "var(--ink)"}">${v}</span></div>`;
       html += `<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">
         ${p.lent || p.lentInt ? line("You lent (still out)", fmtINR(p.lent)) + (p.lentInt ? line("Interest due to you", fmtINR(p.lentInt), "var(--brass)") : "") : ""}
         ${p.borrowed || p.borInt ? line("You borrowed (still owed)", fmtINR(p.borrowed)) + (p.borInt ? line("Interest you owe", fmtINR(p.borInt), "var(--danger)") : "") : ""}
@@ -129,9 +129,9 @@ function suggestionHtml(sg, withButtons) {
   sg.canClose.forEach(c => {
     const l = c.l, s = c.s;
     const detail = s.rate > 0 ? `${fmtINR(s.outstanding)} + ${fmtINR(s.interestDue)} interest. Closing it stops ${fmtINR(s.monthly)} of interest every month.` : "It's interest-free, so there's no rush, but you can clear it.";
-    h += `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><p style="font-size:13px;margin:0 0 3px"><strong>You can close ${esc(l.lender)} now</strong> for ${fmtINR(s.totalOwed)}.</p><p style="font-size:11.5px;color:var(--ink-soft);margin:0 0 ${withButtons ? 8 : 0}px">${detail} You'd have ${fmtINR(c.cashAfter)} left.</p>${withButtons ? `<button class="btn-primary" style="padding:8px 14px;font-size:12.5px;width:auto;background:var(--loan)" data-click="openLoanPay('${l.id}','close')">Close ${esc(l.lender)}</button>` : ""}</div>`;
+    h += `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><p style="font-size:14px;margin:0 0 3px"><strong>You can close ${esc(l.lender)} now</strong> for ${fmtINR(s.totalOwed)}.</p><p style="font-size:12.5px;color:var(--ink-soft);margin:0 0 ${withButtons ? 8 : 0}px">${detail} You'd have ${fmtINR(c.cashAfter)} left.</p>${withButtons ? `<button class="btn-primary" style="padding:8px 14px;font-size:13.5px;width:auto;background:var(--loan)" data-click="openLoanPay('${l.id}','close')">Close ${esc(l.lender)}</button>` : ""}</div>`;
   });
-  if (sg.short) h += `<p style="font-size:12px;color:var(--ink-soft);margin:10px 0 0">You're ${fmtINR(sg.shortBy)} short of closing <strong>${esc(sg.short.l.lender)}</strong> (${fmtINR(sg.short.s.totalOwed)}), which costs ${fmtINR(sg.short.s.monthly)} every month.</p>`;
+  if (sg.short) h += `<p style="font-size:13px;color:var(--ink-soft);margin:10px 0 0">You're ${fmtINR(sg.shortBy)} short of closing <strong>${esc(sg.short.l.lender)}</strong> (${fmtINR(sg.short.s.totalOwed)}), which costs ${fmtINR(sg.short.s.monthly)} every month.</p>`;
   return h;
 }
 
@@ -143,18 +143,18 @@ function homeLoansCard(stats) {
     const due = open.reduce((sum, o) => sum + o.s.interestDue, 0);
     const sg = loanSuggestions(stats.cashInHand);
     h += `<div class="card">${sectionLabel("Money you owe","rupee")}
-      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="num" style="font-size:20px;font-weight:700">${fmtINR(owed)}</span><span style="font-size:12px;color:var(--ink-soft)">${open.length} open loan${open.length === 1 ? "" : "s"}</span></div>
-      ${due > 0 ? `<p style="font-size:12px;color:var(--danger);margin:4px 0 0">${fmtINR(due)} interest due now</p>` : ""}`;
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="num" style="font-size:20px;font-weight:700">${fmtINR(owed)}</span><span style="font-size:13px;color:var(--ink-soft)">${open.length} open loan${open.length === 1 ? "" : "s"}</span></div>
+      ${due > 0 ? `<p style="font-size:13px;color:var(--danger);margin:4px 0 0">${fmtINR(due)} interest due now</p>` : ""}`;
     if (sg.canClose.length) h += suggestionHtml({ canClose: sg.canClose.slice(0, 1), short: null }, false);
-    h += `<button class="btn-ghost" style="width:100%;margin-top:12px;padding:9px;font-size:12.5px" data-click="setLoanView('owe');setTab('loans')">Open Loans</button></div>`;
+    h += `<button class="btn-ghost" style="width:100%;margin-top:12px;padding:9px;font-size:13.5px" data-click="setLoanView('owe');setTab('loans')">See details</button></div>`;
   }
   if (lends.length) {
     const lent = lends.reduce((sum, o) => sum + o.s.outstanding, 0);
     const due = lends.reduce((sum, o) => sum + o.s.interestDue, 0);
     h += `<div class="card">${sectionLabel("Owed to you","rupee")}
-      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="num" style="font-size:20px;font-weight:700">${fmtINR(lent)}</span><span style="font-size:12px;color:var(--ink-soft)">${lends.length} ${lends.length === 1 ? "person" : "people"}</span></div>
-      ${due > 0 ? `<p style="font-size:12px;color:var(--brass);margin:4px 0 0">${fmtINR(due)} interest due to you</p>` : ""}
-      <button class="btn-ghost" style="width:100%;margin-top:12px;padding:9px;font-size:12.5px" data-click="setLoanView('owed');setTab('loans')">Open Loans</button></div>`;
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="num" style="font-size:20px;font-weight:700">${fmtINR(lent)}</span><span style="font-size:13px;color:var(--ink-soft)">${lends.length} ${lends.length === 1 ? "person" : "people"}</span></div>
+      ${due > 0 ? `<p style="font-size:13px;color:var(--brass);margin:4px 0 0">${fmtINR(due)} interest due to you</p>` : ""}
+      <button class="btn-ghost" style="width:100%;margin-top:12px;padding:9px;font-size:13.5px" data-click="setLoanView('owed');setTab('loans')">See details</button></div>`;
   }
   return h;
 }
@@ -164,11 +164,11 @@ function viewLoans(stats) {
   const chip = (k, label) => `<button class="chip ${view === k ? "on" : ""}" aria-pressed="${view === k}" data-click="setLoanView('${k}')">${label}</button>`;
   let html = `<div class="chips">${chip("owe", "I owe")}${chip("owed", "Owed to me")}${chip("people", "People")}</div>`;
   if (view === "people") return html + viewPeople();
-  html += `<button class="btn-primary" style="margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--loan)" data-click="openLoanForm('${view === "owed" ? "lend" : "borrow"}')">${icon("plus",15)} ${view === "owed" ? "Lend money" : "Add a loan"}</button>`;
+  html = `<div class="flex-gap" style="margin-bottom:14px"><button class="btn-primary" style="flex:1;background:var(--loan)" data-click="openLoanForm('lend')">I lent money</button><button class="btn-ghost" style="flex:1" data-click="openLoanForm('borrow')">I borrowed money</button></div>` + html;
   const debts = openLoans(), lends = openLends();
   if (debts.length && lends.length) {
     const net = lends.reduce((a, o) => a + o.s.totalOwed, 0) - debts.reduce((a, o) => a + o.s.totalOwed, 0);
-    html += `<div class="card">${sectionLabel("Net position","rupee")}<p style="font-size:13px;margin:0">${net >= 0 ? `Others owe you <strong>${fmtINR(net)}</strong> more than you owe them.` : `You owe <strong>${fmtINR(-net)}</strong> more than others owe you.`}</p></div>`;
+    html += `<div class="card">${sectionLabel("Overall","rupee")}<p style="font-size:14px;margin:0">${net >= 0 ? `Others owe you <strong>${fmtINR(net)}</strong> more than you owe them.` : `You owe <strong>${fmtINR(-net)}</strong> more than others owe you.`}</p></div>`;
   }
   return html + (view === "owed" ? owedSection() : oweSection(stats));
 }
@@ -177,8 +177,8 @@ function closedLoansHtml(list) {
   if (!list.length) return "";
   let html = `<div class="card">${sectionLabel("Closed loans")}`;
   list.forEach(o => {
-    html += `<div class="row" style="cursor:default"><div><p style="font-size:13px;margin:0">${esc(o.l.lender)}</p><p style="font-size:11.5px;color:var(--ink-soft);margin:0">${fmtINR(o.l.principal)}${o.s.interestPaid ? ` + ${fmtINR(o.s.interestPaid)} interest` : ""} \u00b7 closed ${o.l.closedDate ? fmtDateShort(o.l.closedDate) : ""}</p></div>
-      <div style="display:flex;align-items:center;gap:8px"><button aria-expanded="${UI.loanOpenId === o.l.id}" class="btn-ghost" style="padding:5px 10px;font-size:11.5px" data-click="toggleLoanActivity('${o.l.id}')">Details</button><button data-click="deleteLoan('${o.l.id}')" aria-label="Delete loan" style="border:none;background:none;cursor:pointer;padding:3px;color:var(--ink-faint)">${icon("trash",14)}</button></div></div>`;
+    html += `<div class="row" style="cursor:default"><div><p style="font-size:14px;margin:0">${esc(o.l.lender)}</p><p style="font-size:12.5px;color:var(--ink-soft);margin:0">${fmtINR(o.l.principal)}${o.s.interestPaid ? ` + ${fmtINR(o.s.interestPaid)} interest` : ""} \u00b7 closed ${o.l.closedDate ? fmtDateShort(o.l.closedDate) : ""}</p></div>
+      <div style="display:flex;align-items:center;gap:8px"><button aria-expanded="${UI.loanOpenId === o.l.id}" class="btn-ghost" style="padding:5px 10px;font-size:12.5px" data-click="toggleLoanActivity('${o.l.id}')">Details</button><button data-click="deleteLoan('${o.l.id}')" aria-label="Delete loan" style="border:none;background:none;cursor:pointer;padding:3px;color:var(--ink-faint)">${icon("trash",14)}</button></div></div>`;
     if (UI.loanOpenId === o.l.id) html += loanActivityHtml(o.l);
   });
   return html + `</div>`;
@@ -195,7 +195,7 @@ function oweSection(stats) {
     const monthly = open.reduce((sum, o) => sum + o.s.monthly, 0);
     html += `<div class="card">${sectionLabel("You owe","rupee")}
       <p class="num" style="font-size:26px;font-weight:700;margin:0">${fmtINR(owed + due)}</p>
-      <p style="font-size:12px;color:var(--ink-soft);margin:4px 0 0">${fmtINR(owed)} borrowed${due > 0 ? ` + <span style="color:var(--danger)">${fmtINR(due)} interest due</span>` : ""}${monthly > 0 ? ` \u00b7 costs ${fmtINR(monthly)} a month` : ""}</p></div>`;
+      <p style="font-size:13px;color:var(--ink-soft);margin:4px 0 0">${fmtINR(owed)} borrowed${due > 0 ? ` + <span style="color:var(--danger)">${fmtINR(due)} interest due</span>` : ""}${monthly > 0 ? ` \u00b7 costs ${fmtINR(monthly)} a month` : ""}</p></div>`;
     const sg = loanSuggestions(stats.cashInHand);
     if (sg.canClose.length || sg.short) html += `<div class="card">${sectionLabel("Smart suggestion","bolt")}${suggestionHtml(sg, true)}</div>`;
     open.forEach(o => html += loanCard(o.l, o.s));
@@ -214,40 +214,54 @@ function owedSection() {
     const monthly = open.reduce((sum, o) => sum + o.s.monthly, 0);
     html += `<div class="card">${sectionLabel("Owed to you","rupee")}
       <p class="num" style="font-size:26px;font-weight:700;margin:0">${fmtINR(lent + due)}</p>
-      <p style="font-size:12px;color:var(--ink-soft);margin:4px 0 0">${fmtINR(lent)} lent${due > 0 ? ` + <span style="color:var(--brass)">${fmtINR(due)} interest due to you</span>` : ""}${monthly > 0 ? ` \u00b7 earns ${fmtINR(monthly)} a month` : ""}</p></div>`;
+      <p style="font-size:13px;color:var(--ink-soft);margin:4px 0 0">${fmtINR(lent)} lent${due > 0 ? ` + <span style="color:var(--brass)">${fmtINR(due)} interest due to you</span>` : ""}${monthly > 0 ? ` \u00b7 earns ${fmtINR(monthly)} a month` : ""}</p></div>`;
     open.forEach(o => html += loanCard(o.l, o.s));
   }
   return html + closedLoansHtml(closed);
 }
 
+// Opens the phone's share menu with a friendly message (or copies it). PennyLog sends nothing itself.
+async function askForMoney(id) {
+  const l = loanById(id); if (!l) return;
+  const what = (l.note || "").replace(/^Split: /, ""), text = `Hi ${l.lender}, a quick reminder about the ${fmtExact(loanStats(l).totalOwed)}${what ? " for " + what : ""}. Thanks!`;
+  try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); showToast("Message copied. Paste it in any chat."); } catch (e) { prompt("Copy this message:", text); }
+}
+// From an entry in a list to the loan it belongs to
+function showLoan(id) {
+  const l = loanById(id); if (!l) return;
+  UI.loanView = isLend(l) ? "owed" : "owe"; UI.loanOpenId = id; setTab("loans");
+  const el = document.getElementById("loan-" + id); if (el && el.scrollIntoView) el.scrollIntoView({ block: "center" });
+}
 function loanActivityHtml(loan) {
   const acts = DB.txns.filter(t => t.loanId === loan.id).sort((a, b) => b.date.localeCompare(a.date));
   if (!acts.length) return `<p class="muted" style="margin:8px 0">No activity yet.</p>`;
   const label = (t) => ({ borrow: "Borrowed", repay: "Principal repaid", lend: "Lent", collect: "Principal collected", expense: "Interest paid", income: "Interest received" })[t.type] || t.type;
-  return `<div style="background:var(--paper);border-radius:10px;padding:4px 10px;margin:8px 0">${acts.map(t => `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:12.5px"><span>${label(t)} <span style="color:var(--ink-faint)">\u00b7 ${fmtDateShort(t.date)}</span></span><span style="display:flex;align-items:center;gap:8px"><span class="num" style="font-weight:700">${fmtINR(t.amount)}</span><button data-click="undoLoanTxn('${t.id}')" aria-label="Remove" style="border:none;background:none;cursor:pointer;padding:2px;color:var(--ink-faint)">${icon("trash",13)}</button></span></div>`).join("")}</div>`;
+  return `<div style="background:var(--paper);border-radius:10px;padding:4px 10px;margin:8px 0">${acts.map(t => `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:13.5px"><span>${label(t)} <span style="color:var(--ink-faint)">\u00b7 ${fmtDateShort(t.date)}</span></span><span style="display:flex;align-items:center;gap:8px"><span class="num" style="font-weight:700">${fmtINR(t.amount)}</span><button data-click="undoLoanTxn('${t.id}')" aria-label="Remove" style="border:none;background:none;cursor:pointer;padding:2px;color:var(--ink-faint)">${icon("trash",13)}</button></span></div>`).join("")}</div>`;
 }
 
 function loanCard(loan, s) {
   const hasRate = s.rate > 0, lend = isLend(loan);
-  return `<div class="card">
+  return `<div class="card" id="loan-${loan.id}">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
       <div style="min-width:0"><p style="font-size:15px;font-weight:700;margin:0">${esc(loan.lender)}</p>
-        <p style="font-size:11.5px;color:var(--ink-soft);margin:2px 0 0">${lend ? "Lent" : "Borrowed"} ${fmtINR(loan.principal)} on ${fmtDateShort(loan.date)}${loan.note ? " \u00b7 " + esc(loan.note) : ""}</p></div>
+        <p style="font-size:12.5px;color:var(--ink-soft);margin:2px 0 0">${lend ? "Lent" : "Borrowed"} ${fmtINR(loan.principal)} on ${fmtDateShort(loan.date)}${loan.note ? " \u00b7 " + esc(loan.note) : ""}</p></div>
       <span class="pill" style="background:${hasRate ? "var(--brass-tint)" : "var(--saving-tint)"};color:${hasRate ? "var(--brass)" : "var(--saving)"};flex-shrink:0">${hasRate ? esc(String(loan.rate)) + "% / month" : "No interest"}</span>
     </div>
     <div class="flex-gap" style="margin-bottom:8px">
-      <div class="metric" style="flex:1"><p style="font-size:11px;color:var(--ink-soft);margin:0 0 3px">${lend ? "Still owed to you" : "You still owe"}</p><p class="num" style="font-size:17px;font-weight:700;margin:0">${fmtINR(s.outstanding)}</p></div>
-      ${hasRate ? `<div class="metric" style="flex:1"><p style="font-size:11px;color:var(--ink-soft);margin:0 0 3px">${lend ? "Interest due to you" : "Interest due now"}</p><p class="num" style="font-size:17px;font-weight:700;margin:0;color:${s.interestDue > 0 ? (lend ? "var(--brass)" : "var(--danger)") : "var(--ink)"}">${fmtINR(s.interestDue)}</p></div>` : ""}
+      <div class="metric" style="flex:1"><p style="font-size:12px;color:var(--ink-soft);margin:0 0 3px">${lend ? "Still owed to you" : "You still owe"}</p><p class="num" style="font-size:17px;font-weight:700;margin:0">${fmtINR(s.outstanding)}</p></div>
+      ${hasRate ? `<div class="metric" style="flex:1"><p style="font-size:12px;color:var(--ink-soft);margin:0 0 3px">${lend ? "Interest due to you" : "Interest due now"}</p><p class="num" style="font-size:17px;font-weight:700;margin:0;color:${s.interestDue > 0 ? (lend ? "var(--brass)" : "var(--danger)") : "var(--ink)"}">${fmtINR(s.interestDue)}</p></div>` : ""}
     </div>
-    ${hasRate && s.nextDate ? `<p style="font-size:11.5px;color:var(--ink-soft);margin:0 0 4px">${lend ? "Earns" : "Costs"} ${fmtINR(s.monthly)} every month \u00b7 next interest on ${fmtDateShort(s.nextDate)}</p>` : ""}
-    ${s.repaid || s.interestPaid ? `<p style="font-size:11.5px;color:var(--ink-faint);margin:0 0 4px">${lend ? "Received" : "Paid"} so far: ${fmtINR(s.repaid)} principal${hasRate ? ` \u00b7 ${fmtINR(s.interestPaid)} interest` : ""}</p>` : ""}
+    ${hasRate && s.nextDate ? `<p style="font-size:12.5px;color:var(--ink-soft);margin:0 0 4px">${lend ? "Earns" : "Costs"} ${fmtINR(s.monthly)} every month \u00b7 next interest on ${fmtDateShort(s.nextDate)}</p>` : ""}
+    ${s.repaid || s.interestPaid ? `<p style="font-size:12.5px;color:var(--ink-faint);margin:0 0 4px">${lend ? "Received" : "Paid"} so far: ${fmtINR(s.repaid)} principal${hasRate ? ` \u00b7 ${fmtINR(s.interestPaid)} interest` : ""}</p>` : ""}
     <div class="flex-gap" style="margin-top:10px;flex-wrap:wrap">
-      ${hasRate ? `<button class="btn-ghost" style="flex:1;padding:9px 6px;font-size:12.5px" data-click="openLoanPay('${loan.id}','interest')">${lend ? "Got interest" : "Pay interest"}</button>` : ""}
-      <button class="btn-ghost" style="flex:1;padding:9px 6px;font-size:12.5px" data-click="openLoanPay('${loan.id}','principal')">${lend ? "Got money back" : "Repay"}</button>
-      <button class="btn-primary" style="flex:1;padding:9px 6px;font-size:12.5px;width:auto;background:var(--loan)" data-click="openLoanPay('${loan.id}','close')">${lend ? "Mark as paid" : "Close loan"}</button>
+      ${hasRate ? `<button class="btn-ghost" style="flex:1;padding:9px 6px;font-size:13.5px" data-click="openLoanPay('${loan.id}','interest')">${lend ? "Got interest" : "Pay interest"}</button>` : ""}
+      <button class="btn-ghost" style="flex:1;padding:9px 6px;font-size:13.5px" data-click="openLoanPay('${loan.id}','principal')">${lend ? "Got money back" : "Repay"}</button>
+      <button class="btn-primary" style="flex:1;padding:9px 6px;font-size:13.5px;width:auto;background:var(--loan)" data-click="openLoanPay('${loan.id}','close')">${lend ? "Mark as paid" : "Close loan"}</button>
     </div>
+    ${lend && s.totalOwed > 0 ? `<button class="btn-text" data-click="askForMoney('${loan.id}')">${icon("share", 15)} Ask ${esc(loan.lender)} for ${fmtExact(s.totalOwed)}</button>` : ""}
     <div style="display:flex;justify-content:space-between;margin-top:10px">
-      <button aria-expanded="${UI.loanOpenId === loan.id}" data-click="toggleLoanActivity('${loan.id}')" style="background:none;border:none;color:var(--ink-soft);font-size:12px;cursor:pointer;padding:0;font-family:inherit">${UI.loanOpenId === loan.id ? "Hide activity" : "Show activity"}</button>
+      <button aria-expanded="${UI.loanOpenId === loan.id}" data-click="toggleLoanActivity('${loan.id}')" style="background:none;border:none;color:var(--ink-soft);font-size:13px;cursor:pointer;padding:0;font-family:inherit">${UI.loanOpenId === loan.id ? "Hide activity" : "Show activity"}</button>
       <button data-click="deleteLoan('${loan.id}')" aria-label="Delete loan" style="border:none;background:none;cursor:pointer;padding:2px;color:var(--ink-faint)">${icon("trash",14)}</button>
     </div>
     ${UI.loanOpenId === loan.id ? loanActivityHtml(loan) : ""}
@@ -271,10 +285,10 @@ function viewLoanSheet() {
         <div style="flex:1"><label class="fl" for="loanDate">Date</label><input id="loanDate" type="date" value="${todayIso()}"/></div>
       </div>
       <div><label class="fl" for="loanType">Interest</label><select id="loanType" data-change="onLoanTypeChange()"><option value="none">No interest (friend / family)</option><option value="monthly">Monthly interest</option></select></div>
-      <div id="loanRateWrap" style="display:none"><label class="fl" for="loanRate">Interest per month (%)</label><input id="loanRate" type="number" min="0" step="0.1" placeholder="e.g. 2" data-input="updateLoanPreview()"/><p id="loanPreview" style="font-size:11.5px;color:var(--ink-soft);margin:6px 0 0"></p><p style="font-size:11px;color:var(--ink-faint);margin:4px 0 0">Charged every full month on what is still outstanding. ${lend ? "They can pay just the interest each month and keep the principal." : "You can pay just the interest each month and keep the principal."}</p></div>
+      <div id="loanRateWrap" style="display:none"><label class="fl" for="loanRate">Interest per month (%)</label><input id="loanRate" type="number" min="0" step="0.1" placeholder="e.g. 2" data-input="updateLoanPreview()"/><p id="loanPreview" style="font-size:12.5px;color:var(--ink-soft);margin:6px 0 0"></p><p style="font-size:12px;color:var(--ink-faint);margin:4px 0 0">Charged every full month on what is still outstanding. ${lend ? "They can pay just the interest each month and keep the principal." : "You can pay just the interest each month and keep the principal."}</p></div>
       <div><label class="fl" for="loanAccount">${lend ? "Money paid from" : "Money received into"}</label><select id="loanAccount">${accts.map(a => `<option value="${esc(a.id)}" ${a.id === def ? "selected" : ""}>${esc(a.name)}</option>`).join("")}<option value="">${lend ? "Don't take from my accounts (I lent it before tracking)" : "Don't add to my accounts (I already had this money)"}</option></select></div>
       <div><label class="fl" for="loanNote">Note (optional)</label><input id="loanNote" type="text" placeholder="${lend ? "e.g. for his fees" : "e.g. for laptop"}"/></div>
-      <p id="loanError" role="alert" style="font-size:12px;color:var(--danger);margin:0;display:none"></p>
+      <p id="loanError" role="alert" style="font-size:13px;color:var(--danger);margin:0;display:none"></p>
     </div>
     <div class="flex-gap" style="margin-top:18px"><button data-click="closeLoanForm()" class="btn-ghost" style="flex:1">Cancel</button><button data-click="submitLoan()" class="btn-primary" style="flex:1;background:var(--loan)">${lend ? "Add" : "Add loan"}</button></div>
   </div></div>`;
@@ -295,9 +309,9 @@ function viewLoanPaySheet() {
     body = `<p class="muted" style="margin:0 0 12px">${lend ? "They owe you" : "You owe"} ${fmtINR(s.outstanding)}${s.interestDue ? ` plus ${fmtINR(s.interestDue)} interest (${lend ? "received" : "paid"} separately)` : ""}.</p>
       <div><label class="fl" for="lpAmount">${lend ? "Amount collected" : "Amount to repay"} (\u20B9)</label><input id="lpAmount" type="number" min="0" step="1" value="${s.outstanding}"/></div>`;
   } else {
-    body = `<div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0"><span style="color:var(--ink-soft)">${lend ? "Still owed to you" : "Borrowed amount still owed"}</span><span class="num" style="font-weight:700">${fmtINR(s.outstanding)}</span></div>
-      ${s.rate > 0 ? `<div style="margin-top:8px"><label class="fl" for="lpInterest">${lend ? "Interest received now" : "Interest to pay now"} (\u20B9)</label><input id="lpInterest" type="number" min="0" step="1" value="${s.interestDue}" data-input="updateCloseTotal()"/><p style="font-size:11px;color:var(--ink-faint);margin:5px 0 0">Interest due is ${fmtINR(s.interestDue)}. Lower it if ${lend ? "you waived" : "the lender waived"} some.</p></div>` : ""}
-      <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;padding-top:10px;margin-top:10px;border-top:1px solid var(--line)"><span>${lend ? "Total to receive" : "Total to pay"}</span><span class="num" id="lpTotal">${fmtINR(s.totalOwed)}</span></div>`;
+    body = `<div style="display:flex;justify-content:space-between;font-size:14px;padding:4px 0"><span style="color:var(--ink-soft)">${lend ? "Still owed to you" : "Borrowed amount still owed"}</span><span class="num" style="font-weight:700">${fmtINR(s.outstanding)}</span></div>
+      ${s.rate > 0 ? `<div style="margin-top:8px"><label class="fl" for="lpInterest">${lend ? "Interest received now" : "Interest to pay now"} (\u20B9)</label><input id="lpInterest" type="number" min="0" step="1" value="${s.interestDue}" data-input="updateCloseTotal()"/><p style="font-size:12px;color:var(--ink-faint);margin:5px 0 0">Interest due is ${fmtINR(s.interestDue)}. Lower it if ${lend ? "you waived" : "the lender waived"} some.</p></div>` : ""}
+      <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:700;padding-top:10px;margin-top:10px;border-top:1px solid var(--line)"><span>${lend ? "Total to receive" : "Total to pay"}</span><span class="num" id="lpTotal">${fmtINR(s.totalOwed)}</span></div>`;
   }
   const btn = lend ? { close: "Collect & close", interest: "Receive interest", principal: "Collect" } : { close: "Pay & close", interest: "Pay interest", principal: "Repay" };
   return `<div class="sheet-backdrop" data-click="closeLoanPay()"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shLoanPay" tabindex="-1" data-enter data-click="">
@@ -309,7 +323,7 @@ function viewLoanPaySheet() {
       ${body}
       <div><label class="fl" for="lpAccount">${lend ? "Receive into" : "Pay from"}</label><select id="lpAccount">${accountOptions(def)}</select></div>
       <div><label class="fl" for="lpDate">Date</label><input id="lpDate" type="date" value="${todayIso()}"/></div>
-      <p id="lpError" role="alert" style="font-size:12px;color:var(--danger);margin:0;display:none"></p>
+      <p id="lpError" role="alert" style="font-size:13px;color:var(--danger);margin:0;display:none"></p>
     </div>
     <div class="flex-gap" style="margin-top:18px"><button data-click="closeLoanPay()" class="btn-ghost" style="flex:1">Cancel</button><button data-click="submitLoanPay()" class="btn-primary" style="flex:1;background:var(--loan)">${btn[p.mode]}</button></div>
   </div></div>`;

@@ -11,6 +11,7 @@ function renderDrawerOnly() {
   const menuBtn = document.querySelector(".navitem[aria-expanded]");
   if (menuBtn) menuBtn.setAttribute("aria-expanded", String(UI.mobileMenuOpen));
   if (UI.mobileMenuOpen) focusEl(drawer && drawer.querySelector("button")); else if (drawer && drawer.contains(document.activeElement)) focusEl(menuBtn);
+  syncHistory();
 }
 let swipeSetup = false;
 function setupSwipeGestures() {
@@ -32,15 +33,18 @@ function setupSwipeGestures() {
     startX = null; startY = null;
   }, { passive: true });
 }
-function setTab(t) { UI.tab = t; UI.rowLimit = ROW_STEP; render(); window.scrollTo(0, 0); }
+function setTab(t) {
+  if (t === "loans" && UI.tab !== "loans" && UI.loanView !== "people" && !openLoans().length && openLends().length) UI.loanView = "owed"; // open on the side that has something
+  UI.tab = t; UI.rowLimit = ROW_STEP; render(); window.scrollTo(0, 0); }
 function setListScope(k) { UI.listScope = k; UI.rowLimit = ROW_STEP; render(); }
 function setHistFilter(k) { UI.histFilter = k; UI.rowLimit = ROW_STEP; render(); }
 function openForm(type, presetId) {
   UI.formType = type; UI.editingId = null; UI.formSource = "income"; UI.formKind = ""; UI.kindTouched = false; SPLIT = newSplit(); PARTS = newParts();
   UI.formAccount = acctById(UI.lastAccount) ? UI.lastAccount : DB.goals.defaultAccount;
+  UI.formMore = false; UI.catTouched = false; UI.catsAll = false;
   UI.showForm = true; render();
   suggestKind();
-  if (presetId) applyPreset(presetId);
+  if (presetId) { applyPreset(presetId); focusEl(document.getElementById("sheetAdd")); }
 }
 function openEdit(id) {
   const t = DB.txns.find(x=>x.id===id);
@@ -49,36 +53,36 @@ function openEdit(id) {
   UI.formType = t.type; UI.editingId = id; UI.formSource = t.source === "external" ? "external" : "income";
   UI.formKind = (t.kind === "need" || t.kind === "want") ? t.kind : ""; UI.kindTouched = true;
   UI.formAccount = resolveAcct(t.account);
+  UI.formMore = true; UI.catTouched = true; UI.catsAll = false; UI.quickMode = false;
   UI.showForm = true; render();
 }
-function closeSheet() { UI.showForm = false; UI.editingId = null; render(); }
+function closeSheet() { UI.showForm = false; UI.editingId = null; UI.quickMode = false; render(); }
 // Rebuilds the parts of the sheet that depend on the type, without touching what you've typed
 function refreshSheetExtras() {
   const t = UI.formType;
   document.getElementById("sourceWrap").innerHTML = sourceBlock(t);
   document.getElementById("accountWrap").innerHTML = accountBlock(t);
   document.getElementById("presetWrap").innerHTML = presetBlock(t);
-  document.getElementById("freqWrap").innerHTML = freqBlock(t);
   readSplitRows(); drawSplit();
   readParts(); drawParts();
   refreshKind();
 }
-function onAmountInput() { updateSplitPreview(); updateParts(); }
+function onAmountInput() { showSum(); updateSplitPreview(); updateParts(); }
 function onCategoryChange() { suggestKind(); updateParts(); }
 function setSheetType(t) {
-  UI.formType = t;
-  document.getElementById("fCategory").innerHTML = catsFor(t).map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
-  document.querySelectorAll("#typeButtons button").forEach((btn,i)=>{
-    const types = ["income","expense","saving"];
-    const m = TYPE_META[types[i]];
-    btn.setAttribute("aria-pressed", String(types[i]===t));
-    if (types[i]===t) { btn.classList.add("on"); btn.style.background=m.tint; btn.style.color=m.color; }
-    else { btn.classList.remove("on"); btn.style.background=""; btn.style.color=""; }
+  UI.formType = t; UI.catTouched = false; UI.catsAll = false;
+  const sel = document.getElementById("fCategory"), meta = TYPE_META[t];
+  sel.innerHTML = catOptions(t, "", UI.editingId); // editing keeps a choice, so the first category is picked
+  document.querySelectorAll("#typeButtons [data-type]").forEach(btn => {
+    const on = btn.getAttribute("data-type") === t;
+    btn.setAttribute("aria-pressed", String(on)); btn.classList.toggle("on", on);
+    btn.style.background = on ? meta.tint : ""; btn.style.color = on ? meta.color : "";
   });
+  const add = document.getElementById("sheetAdd"); if (add) { add.style.background = meta.color; if (!UI.editingId) add.textContent = "Add " + meta.label.toLowerCase(); }
   UI.formSource = "income";
   UI.formKind = ""; UI.kindTouched = false;
-  refreshSheetExtras();
-  suggestKind();
+  refreshSheetExtras(); drawTiles(); drawSummary();
+  suggestKind(); onNoteInput();
 }
 function setSheetSource(s) {
   UI.formSource = s;
@@ -87,9 +91,9 @@ function setSheetSource(s) {
     btn.setAttribute("aria-pressed", String((i===0) === (s==="income")));
   });
   document.getElementById("sourceHint").textContent = s === "external"
-    ? "Won't reduce your cash in hand \u2014 use this for side-hustle earnings or money invested directly, that never sat in your account as tracked income."
-    : "Will reduce your cash in hand, since this money is coming out of income you've already logged.";
-  document.getElementById("accountWrap").innerHTML = accountBlock(UI.formType);
+    ? "Your total stays the same. Use this for money that was never in your accounts here."
+    : "Your total goes down, because the money moves out of your account into savings.";
+  document.getElementById("accountWrap").innerHTML = accountBlock(UI.formType); drawSummary();
 }
 // One-tap quick fill from a saved preset
 function applyPreset(id) {
@@ -103,7 +107,7 @@ function fillSheet(p) { // p: { type, category, amount, label, kind? }
   const sel = document.getElementById("fCategory");
   if (sel) {
     if (!Array.from(sel.options || []).some(o => o.value === p.category)) sel.insertAdjacentHTML("beforeend", `<option value="${esc(p.category)}">${esc(p.category)}</option>`);
-    sel.value = p.category;
+    sel.value = p.category; UI.catTouched = true; drawTiles();
   }
   if (p.type === "expense") {
     if (p.kind === "need" || p.kind === "want") { UI.formKind = p.kind; UI.kindTouched = true; refreshKind(); }
@@ -112,12 +116,13 @@ function fillSheet(p) { // p: { type, category, amount, label, kind? }
   onAmountInput();
 }
 function submitSheet() {
-  const amount = Number(document.getElementById("fAmount").value);
+  const amount = readAmount();
   const category = document.getElementById("fCategory").value;
   const date = document.getElementById("fDate").value;
   const note = document.getElementById("fNote").value.trim();
   const err = document.getElementById("fError");
-  if (!amount || amount<=0) { err.textContent = "Enter an amount greater than 0."; err.style.display="block"; return; }
+  if (!amount || amount<=0) { err.textContent = isNaN(amount) ? "That amount isn't a number PennyLog can read." : "Enter an amount greater than 0."; err.style.display="block"; focusEl(document.getElementById("fAmount")); return; }
+  if (!category) { err.textContent = "Pick a category."; err.style.display="block"; return; }
   if (!date) { err.textContent = "Pick a date."; err.style.display="block"; return; }
   let split = null, parts = null;
   if (UI.formType === "expense" && PARTS.on && !UI.editingId) {
@@ -146,17 +151,17 @@ function submitSheet() {
   }
   const before = entry.type === "expense" ? budgetLevels(category) : null;
   const others = parts ? parts.parts.slice(1).map(p => [p.category, { ...budgetLevels(p.category), all: null }]) : []; // the total budget is mentioned once
-  const snap = split || parts ? takeSnap() : null;
+  const snap = takeSnap(), editing = !!UI.editingId;
   if (split) saveSplit(entry, split);
   else if (parts) saveParts(entry, parts);
   else if (UI.editingId) updateTxn(UI.editingId, entry);
   else addTxn(entry);
-  UI.showForm = false; UI.editingId = null;
+  UI.showForm = false; UI.editingId = null; UI.quickMode = false;
   render();
   const notice = [before ? budgetNotice(category, before) : "", ...others.map(([c, b]) => budgetNotice(c, b))].filter(Boolean).join(" ");
   if (split) showToast("Split saved. Your share " + fmtExact(split.own) + ", " + fmtExact(split.owed) + " owed to you." + (notice ? " " + notice : ""), snap);
   else if (parts) showToast("Saved as " + parts.parts.length + " parts." + (notice ? " " + notice : ""), snap);
-  else if (notice) showToast(notice);
+  else showToast((editing ? "Changes saved" : (entry.type === "saving" ? "Saved " : "Added ") + fmtExact(amount) + " \u00b7 " + category) + (notice ? ". " + notice : ""), snap);
 }
 function doDeleteTxn() { if (UI.editingId) { const snap = takeSnap(); deleteTxn(UI.editingId); showToast("Entry deleted", snap); } UI.showForm=false; UI.editingId=null; render(); }
 
@@ -181,10 +186,11 @@ function submitTransfer() {
     err.textContent = fromBal > 0 ? `${fa.name} only has ${fmtINR(fromBal)}. Transfer less, or log the missing income first.` : `${fa.name} has no money to move (${fmtINR(fromBal)}). Add income or transfer money into it first.`;
     err.style.display = "block"; return;
   }
-  const entry = { type: "transfer", amount, category: "Transfer", from, to, date, note };
+  const entry = { type: "transfer", amount, category: "Transfer", from, to, date, note }, snap = takeSnap(), editing = !!UI.editingTransferId;
   if (UI.editingTransferId) updateTxn(UI.editingTransferId, entry); else addTxn(entry);
   UI.lastAccount = to;
   UI.showTransfer = false; UI.editingTransferId = null; render();
+  showToast(editing ? "Changes saved" : "Moved " + fmtExact(amount) + " to " + acctName(to), snap);
 }
 function deleteTransfer() {
   if (UI.editingTransferId) { const snap = takeSnap(); deleteTxn(UI.editingTransferId); showToast("Transfer deleted", snap); }
@@ -202,14 +208,14 @@ function renameAccount(id, value) {
   const a = acctById(id); const name = value.trim();
   if (!a || name === a.name) { render(); return; }
   if (!name || acctNameTaken(name, id)) { alert(!name ? "An account needs a name." : "You already have an account with that name."); render(); return; }
-  a.name = name; saveDB(); render();
+  a.name = name; saveDB(); renderSettled();
 }
 // Typing your real balance adjusts the account's starting balance so everything lines up
 function setAccountBalance(id, value) {
   const a = acctById(id); const v = Number(value);
   if (!a || value === "" || isNaN(v)) { render(); return; }
   a.opening = round2((a.opening || 0) + (v - accountBalances()[id]));
-  saveDB(); render();
+  saveDB(); renderSettled();
 }
 function makeDefaultAccount(id) { DB.goals.defaultAccount = id; saveDB(); render(); }
 function addAccount() {
@@ -266,7 +272,7 @@ function renameCategory(type, idx, value) {
   DB.goals.presets.forEach(p => { if (p.type === type && p.category === old) p.category = name; });
   const b = DB.goals.monthlyBudgets;
   if (type === "expense" && b && Object.prototype.hasOwnProperty.call(b, old)) { b[name] = b[old]; delete b[old]; }
-  saveDB(); render();
+  saveDB(); renderSettled();
 }
 function deleteCategory(type, idx) {
   const list = catListFor(type); const name = list[idx];
@@ -296,7 +302,7 @@ function submitPreset() {
   const type = document.getElementById("presetType").value;
   const category = document.getElementById("presetCategory").value;
   const err = document.getElementById("presetError");
-  if (!label) { err.textContent = "Give the preset a name."; err.style.display = "block"; return; }
+  if (!label) { err.textContent = "Give the shortcut a name."; err.style.display = "block"; return; }
   if (!amount || amount <= 0) { err.textContent = "Enter an amount greater than 0."; err.style.display = "block"; return; }
   const existing = UI.editingPresetId ? DB.goals.presets.find(p => p.id === UI.editingPresetId) : null;
   const pk = document.getElementById("presetKind"), kind = (type === "expense" && pk && (pk.value === "need" || pk.value === "want")) ? pk.value : "";
@@ -318,9 +324,10 @@ function submitWithdraw() {
   if (!date) { err.textContent = "Pick a date."; err.style.display="block"; return; }
   const available = netSavedFor(category);
   if (amount > available) { err.textContent = `You've only got ${fmtINR(available)} net saved in this category.`; err.style.display="block"; return; }
+  const snap = takeSnap();
   addTxn({ type: "withdrawal", amount, category, date, note, account: document.getElementById("wAccount").value });
   UI.showWithdraw = false;
-  render();
+  render(); showToast("Took " + fmtExact(amount) + " from " + category, snap);
 }
 
 function saveSalary() {
@@ -331,8 +338,9 @@ function saveSalary() {
 function logSalaryThisMonth() {
   const amt = Number(document.getElementById("salaryInput").value) || DB.goals.monthlySalary || 0;
   if (amt<=0) return;
+  const snap = takeSnap();
   addTxn({ type:"income", amount:amt, category:"Salary", date:todayIso(), note:"Monthly salary", account: DB.goals.defaultAccount });
-  render();
+  render(); showToast("Added " + fmtExact(amt) + " \u00b7 Salary", snap);
 }
 
 function onBudgetChange(ci, val) {
@@ -340,7 +348,7 @@ function onBudgetChange(ci, val) {
   const budgets = { ...(DB.goals.monthlyBudgets||{}) };
   budgets[cat] = Number(val)||0;
   saveGoalsPatch({ monthlyBudgets: budgets });
-  render();
+  renderSettled();
 }
 function openGoalForm() { UI.goalFormOpen = true; render(); }
 function closeGoalForm() { UI.goalFormOpen = false; render(); }
@@ -365,7 +373,7 @@ function setGoalField(id, field, value) {
   const g = DB.goals.custom.find(x => x.id === id);
   if (!g) return;
   g[field] = field === "target" ? (Number(value) || 0) : value;
-  saveDB(); render();
+  saveDB(); renderSettled();
 }
 // Renaming also updates past entries so your history and progress stay attached to the goal
 function renameGoal(id, value) {
@@ -378,7 +386,7 @@ function renameGoal(id, value) {
   DB.recurring.forEach(r => { if (r.type==="saving" && r.category === old) r.category = name; });
   DB.goals.presets.forEach(p => { if (p.type==="saving" && p.category === old) p.category = name; });
   g.name = name;
-  saveDB(); render();
+  saveDB(); renderSettled();
 }
 function deleteGoal(id) {
   const snap = takeSnap();
@@ -392,7 +400,8 @@ function doLogRecurring(id) {
     const warn = overdrawMessage(resolveAcct(item.account), item.amount);
     if (warn && !confirm(warn + " Log it anyway?")) return;
   }
-  const stats = computeStats(); logRecurring(id, stats.thisMonth); render();
+  const stats = computeStats(), snap = takeSnap(); logRecurring(id, stats.thisMonth); render();
+  if (item) showToast((item.type === "income" ? "Received " : "Paid ") + fmtExact(item.amount) + " \u00b7 " + (item.note || item.category), snap);
 }
 
 // Not paying it this month: it stops showing as due and no longer lowers safe-to-spend
@@ -443,11 +452,12 @@ function submitLoan() {
     const warn = overdrawMessage(account, amount);
     if (warn && !confirm(warn + " Lend it anyway?")) return;
   }
+  const snap = takeSnap();
   const loan = { id: uid(), dir, lender, principal: amount, date, rate: monthly ? rate : 0, note, status: "open", closedDate: null };
   DB.goals.loans.unshift(loan);
   if (account) { DB.txns.unshift({ id: uid(), type: dir === "lend" ? "lend" : "borrow", amount, category: "Loan", date, loanId: loan.id, account, note: lender }); UI.lastAccount = account; }
-  UI.showLoanForm = false;
-  saveDB(); render();
+  UI.showLoanForm = false; UI.loanView = dir === "lend" ? "owed" : "owe";
+  saveDB(); render(); showToast((dir === "lend" ? "Lent " : "Borrowed ") + fmtExact(amount) + (dir === "lend" ? " to " : " from ") + lender, snap);
 }
 function openLoanPay(id, mode) { UI.loanPay = { id, mode }; render(); }
 function closeLoanPay() { UI.loanPay = null; render(); }
@@ -480,6 +490,7 @@ function submitLoanPay() {
     const warn = overdrawMessage(account, principalAmt + interestAmt);
     if (warn && !confirm(warn + " Pay anyway?")) return;
   }
+  const snap = takeSnap();
   if (principalAmt > 0) DB.txns.unshift({ id: uid(), type: lend ? "collect" : "repay", amount: principalAmt, category: lend ? "Loan collected" : "Loan repayment", date, loanId: loan.id, account, note: loan.lender });
   if (interestAmt > 0) DB.txns.unshift({ id: uid(), type: lend ? "income" : "expense", amount: interestAmt, category: lend ? "Interest" : LOAN_INTEREST_CATEGORY, date, loanId: loan.id, account, note: (lend ? "Interest from " : "Interest \u00b7 ") + loan.lender });
   if (p.mode === "close") {
@@ -487,7 +498,7 @@ function submitLoanPay() {
     loan.status = "closed"; loan.closedDate = date;
   } else refreshLoanStatus(loan);
   UI.lastAccount = account; UI.loanPay = null;
-  saveDB(); render();
+  saveDB(); render(); showToast(loan.status === "closed" ? loan.lender + ": all settled" : "Payment saved", snap);
 }
 function toggleLoanActivity(id) { UI.loanOpenId = UI.loanOpenId === id ? null : id; render(); }
 function undoLoanTxn(id) {
@@ -533,6 +544,7 @@ function submitRecurring() {
     Object.assign(existing, entry); saveDB();
   } else addRecurring(entry);
   UI.recurringOpen = false; UI.editingRecId = null;
+  showToast(existing ? "Changes saved" : "Added to your monthly list");
   runAutoLog(); // an automatic item that is due today logs right away
   render();
 }

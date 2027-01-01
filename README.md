@@ -14,20 +14,21 @@
 
 **Add entries quickly**
 - Type `chai 20 yesterday`, or paste a bank SMS, and the form fills itself in. You check it before saving.
-- Presets, suggestions from what you often log, and home-screen shortcuts
+- Tap a category, or let a note like "chai" pick it. Sums like `120+45` work in the amount box.
+- Shortcuts for what you log often, and home-screen shortcuts
 - Import bank statements (CSV), with likely duplicates marked
 
 **Know where you stand**
 - Separate accounts (cash, bank, credit card) with transfers and a balance check
 - A safe-to-spend amount per day, and a month-end forecast
 - Budgets per category and for the whole month, with alerts
-- Charts, needs vs wants, a year in review, and a statement you can print
+- A spending calendar, charts, needs vs wants, a year in review, and a statement you can print
 
 **Plan ahead**
 - Savings goals, SIPs, and 80C progress for PPF and ELSS
 - Recurring bills and income, logged automatically if you want
 - Loans in both directions, with interest and repayments
-- Split a bill with friends, or one purchase across categories
+- Split a bill with friends and ask for your share, or split one purchase across categories
 
 **Your data**
 - Syncs between devices and merges changes made offline

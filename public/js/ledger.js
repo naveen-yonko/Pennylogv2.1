@@ -199,7 +199,7 @@ function recDueDate(r, month) {
   const day = Math.min(Math.max(1, Math.floor(Number(r.day)) || 1), new Date(y, m, 0).getDate());
   return month + "-" + String(day).padStart(2, "0");
 }
-// What leaves your cash every month: bills, and savings paid from cash (not outside income)
+// What leaves your cash every month: bills, and savings paid from cash (not money that wasn't in your accounts)
 function recurringMonthlyOut() {
   const sum = (list) => round2(list.reduce((s, r) => s + (Number(r.amount) || 0), 0));
   const bills = sum(DB.recurring.filter(r => r.type === "expense"));

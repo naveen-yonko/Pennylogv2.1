@@ -19,7 +19,7 @@ function viewAppearanceCard() {
   const chip = (k, l) => `<button class="chip ${m === k ? "on" : ""}" aria-pressed="${m === k}" style="flex:1;margin:0" data-click="setTheme('${k}')">${l}</button>`;
   return `<div class="card">${sectionLabel("Appearance")}
     <div class="chips" style="margin-bottom:8px;flex-wrap:nowrap">${chip("auto", "Auto")}${chip("light", "Light")}${chip("dark", "Dark")}</div>
-    <p style="font-size:11px;color:var(--ink-faint);margin:0">Auto follows your phone or computer setting. This choice applies to this device only.</p>
+    <p style="font-size:12px;color:var(--ink-faint);margin:0">Auto follows your phone or computer setting. This choice applies to this device only.</p>
   </div>`;
 }
 
@@ -28,7 +28,7 @@ const PIN_KEY = "pennylog-pin", AUTOLOCK_KEY = "pennylog-autolock", LOCKOUT_KEY 
 let LOCK = { mode: null, entry: "", first: "", error: "", fails: 0, until: 0, hiddenAt: 0, busy: false };
 function hasPin() { try { return !!localStorage.getItem(PIN_KEY); } catch (e) { return false; } }
 function autoLockSetting() { try { return localStorage.getItem(AUTOLOCK_KEY) || "1"; } catch (e) { return "1"; } } // minutes away, "0" = always, or "off"
-function loadLockout() { try { const o = JSON.parse(localStorage.getItem(LOCKOUT_KEY)); if (o) { LOCK.fails = o.fails || 0; LOCK.until = o.until || 0; } } catch (e) { /* none saved */ } }
+function loadLockout() { try { const o = JSON.parse(localStorage.getItem(LOCKOUT_KEY)); LOCK.fails = (o && o.fails) || 0; LOCK.until = (o && o.until) || 0; } catch (e) { /* damaged */ } } // shared by all tabs
 function saveLockout() { try { if (LOCK.fails) localStorage.setItem(LOCKOUT_KEY, JSON.stringify({ fails: LOCK.fails, until: LOCK.until })); else localStorage.removeItem(LOCKOUT_KEY); } catch (e) { /* ignore */ } }
 if (hasPin()) { LOCK.mode = "unlock"; loadLockout(); }
 // Deliberately slow, so a copied PIN hash is expensive to guess. PINs saved by older versions (no `iter`) used one SHA-256 round
@@ -68,6 +68,7 @@ function refreshPinUi() {
 }
 async function pinPress(k) {
   if (!LOCK.mode || LOCK.busy || LOCK.entry.length >= 4) return;
+  loadLockout();
   if (/^(unlock|verify)/.test(LOCK.mode) && lockSecondsLeft() > 0) { LOCK.error = "Too many attempts. Try again in " + lockSecondsLeft() + "s."; refreshPinUi(); return; }
   LOCK.entry += k; LOCK.error = ""; refreshPinUi();
   if (LOCK.entry.length === 4) { LOCK.busy = true; try { await pinComplete(); } finally { LOCK.busy = false; } }
@@ -82,7 +83,7 @@ async function pinComplete() {
     return render();
   }
   if (!(await checkPin(pin))) {
-    LOCK.fails++;
+    loadLockout(); LOCK.fails++; // another tab may have counted wrong tries too
     if (LOCK.fails >= 5) { LOCK.until = Date.now() + 30000 * Math.pow(2, Math.min(LOCK.fails - 5, 4)); LOCK.error = "Too many attempts. Try again in " + lockSecondsLeft() + "s."; }
     else LOCK.error = "Wrong PIN. " + (5 - LOCK.fails) + (5 - LOCK.fails === 1 ? " try" : " tries") + " left.";
     saveLockout();
@@ -111,9 +112,15 @@ function pinForgot() {
 function setAutoLock(v) { try { localStorage.setItem(AUTOLOCK_KEY, v); } catch (e) { /* ignore */ } }
 let LAST_DAY = todayIso();
 function onVisibilityChange() {
-  if (document.visibilityState === "hidden") { LOCK.hiddenAt = Date.now(); return; }
+  const el = document.documentElement, veil = (on) => { if (el && el.classList) el.classList.toggle("veil", on); };
+  if (document.visibilityState === "hidden") {
+    LOCK.hiddenAt = Date.now();
+    if (hasPin() && AUTH.user) { if (autoLockSetting() === "0" && LOCK.mode !== "unlock") lockNow(); else veil(true); } // nothing to read in the app switcher
+    return;
+  }
+  veil(false);
   if (AUTH.user) { if (!unsubscribeSnap && window.__fb) listenToCloud(); flushSync(); if (LAST_DAY !== todayIso()) { LAST_DAY = todayIso(); runAutoLog(); renderSoon(); } } // the app was left open overnight
-  if (!hasPin() || LOCK.mode || !AUTH.user) return;
+  if (!hasPin() || LOCK.mode === "unlock" || !AUTH.user) return;
   const s = autoLockSetting();
   if (s === "off" || !LOCK.hiddenAt) return;
   if (Date.now() - LOCK.hiddenAt >= Number(s) * 60000) lockNow();
@@ -129,14 +136,14 @@ function viewSecurityCard() {
   return `<div class="card">${sectionLabel("App lock", "shield")}
     <p class="muted" style="margin:0 0 12px">${on ? "PennyLog asks for your 4-digit PIN on this device." : "Ask for a 4-digit PIN whenever PennyLog is opened on this device."}</p>
     ${on ? `<div class="flex-gap" style="margin-bottom:12px">
-        <button class="btn-ghost" style="flex:1;padding:10px 6px;font-size:12.5px" data-click="lockNow()">Lock now</button>
-        <button class="btn-ghost" style="flex:1;padding:10px 6px;font-size:12.5px" data-click="changePin()">Change PIN</button>
-        <button class="btn-ghost" style="flex:1;padding:10px 6px;font-size:12.5px" data-click="removePin()">Turn off</button>
+        <button class="btn-ghost" style="flex:1;padding:10px 6px;font-size:13.5px" data-click="lockNow()">Lock now</button>
+        <button class="btn-ghost" style="flex:1;padding:10px 6px;font-size:13.5px" data-click="changePin()">Change PIN</button>
+        <button class="btn-ghost" style="flex:1;padding:10px 6px;font-size:13.5px" data-click="removePin()">Turn off</button>
       </div>
       <label class="fl" for="autoLock">Lock automatically</label>
       <select id="autoLock" data-change="setAutoLock(this.value)">${opt("0", "Whenever I leave the app")}${opt("1", "After 1 minute away")}${opt("5", "After 5 minutes away")}${opt("15", "After 15 minutes away")}${opt("off", "Only when the app is opened fresh")}</select>`
       : `<button class="btn-primary" data-click="startSetPin()">Set a PIN</button>`}
-    <p style="font-size:11px;color:var(--ink-faint);margin:8px 0 0">The PIN stays on this device only. It is a privacy lock, not encryption: anyone who can sign in to your account on this device can remove it. Forgot it? Sign out and sign in again.</p>
+    <p style="font-size:12px;color:var(--ink-faint);margin:8px 0 0">The PIN stays on this device only. It is a privacy lock, not encryption: anyone who can sign in to your account on this device can remove it. Forgot it? Sign out and sign in again.</p>
   </div>`
 
 }

@@ -3,7 +3,7 @@
 /* ==================== master render ==================== */
 let shownTab = null;
 function render() {
-  renderLater = false;
+  renderLater = false; SETTLE = null;
   const focus = captureFocus();
   RC = {}; // results shared while this one page is being built
   const sheets = document.querySelectorAll(".sheet").length;
@@ -22,6 +22,7 @@ function render() {
   if (now.length > sheets) now[now.length - 1].classList.add("enter");
   if (shownTab !== UI.tab) { const c = document.querySelector(".content"); if (c) { c.classList.add("enter"); shownTab = UI.tab; } }
   restoreFocus(focus);
+  syncHistory();
   openShortcut();
 }
 function goHome() { closeEverything(); render(); }
@@ -47,13 +48,14 @@ function renderPage() {
   const stats = computeStats();
   const tabs = [
     ["home","home","Home"],
-    ["income","income","Income"],
-    ["expenses","expense","Spend"],
-    ["savings","savings","Savings"],
-    ["loans","rupee","Loans"],
+    ["expenses","expense","Spending"],
     ["history","history","History"],
-    ["goals","goals","Goals"],
-    ["about","about","About"],
+    ["income","income","Income"],
+    ["savings","savings","Savings"],
+    ["loans","rupee","Lend & borrow"],
+    ["bills","repeat","Monthly bills"],
+    ["goals","goals","Budgets & goals"],
+    ["settings","settings","Settings"],
   ];
   let body = "";
   if (UI.tab==="home") body = viewHome(stats);
@@ -64,10 +66,13 @@ function renderPage() {
   else if (UI.tab==="history") body = viewHistory();
   else if (UI.tab==="goals") body = viewGoals(stats);
   else if (UI.tab==="review") body = viewReview();
-  else if (UI.tab==="about") body = viewAbout();
+  else if (UI.tab==="bills") body = viewRecurring(stats.thisMonth);
+  else if (UI.tab==="categories") body = backLink("settings", "Settings") + viewCategoriesCard();
+  else if (UI.tab==="shortcuts") body = backLink("settings", "Settings") + viewPresetsCard();
+  else body = viewSettings();
 
   // Phone menu: the three everyday places, a big add button, and More (opens the side menu) for the rest
-  const here = UI.tab === "review" ? "history" : UI.tab, addType = here === "income" ? "income" : here === "savings" ? "saving" : "expense";
+  const here = PARENT[UI.tab] || UI.tab, addType = here === "income" ? "income" : here === "savings" ? "saving" : "expense";
   const navItem = ([k,ic,label]) => `<button class="navitem ${here===k?'active':''}" ${here===k?'aria-current="page"':''} data-click="setTab('${k}')">${icon(ic,21)}<span>${label}</span></button>`;
   const byKey = (k) => tabs.find(t => t[0] === k), inBar = ["home","expenses","history"];
   const navHtml = navItem(byKey("home")) + navItem(byKey("expenses"))
@@ -75,26 +80,27 @@ function renderPage() {
     + navItem(byKey("history"))
     + `<button class="navitem ${inBar.includes(here)?'':'active'}" data-click="openMobileMenu()" aria-label="More pages" aria-expanded="${!!UI.mobileMenuOpen}">${icon("menu",21)}<span>More</span></button>`;
   const sidebarHtml = tabs.map(([k,ic,label]) => `<button class="sidebar-item ${here===k?'active':''}" ${here===k?'aria-current="page"':''} data-click="setTab('${k}')">${icon(ic,18)}<span>${label}</span></button>`).join("");
-  const drawerNavHtml = tabs.map(([k,ic,label]) => `<button class="sidebar-item ${here===k?'active':''}" ${here===k?'aria-current="page"':''} data-click="setTab('${k}'); closeMobileMenu();">${icon(ic,18)}<span>${label}</span></button>`).join("");
+  const drawerNavHtml = tabs.filter(t => !inBar.includes(t[0])).map(([k,ic,label]) => `<button class="sidebar-item ${here===k?'active':''}" ${here===k?'aria-current="page"':''} data-click="closeMobileMenu(); setTab('${k}');">${icon(ic,18)}<span>${label}</span></button>`).join("");
 
 
   const sync = `<div class="sync-chip"><span class="sync-dot" style="background:${syncColor()}"></span>${esc(syncLabel())}</div>`;
+  const known = balanceKnown(), TITLES = { review: "Year in review", categories: "Categories", shortcuts: "Shortcuts" };
   const cover = UI.tab === "home" ? `<div class="cover">
         <div class="cover-top">
           <div>
-            <p class="cover-label" role="heading" aria-level="1">Cash in hand</p>
-            <p class="cover-amt">${fmtINR(stats.cashInHand)}</p>
+            <p class="cover-label" role="heading" aria-level="1">${known ? "Total money" : "Spent this month"}</p>
+            <p class="cover-amt">${fmtINR(known ? stats.cashInHand : stats.monthExpenseReal)}</p>
             ${sync}
           </div>
           ${sparkline(stats.days)}
         </div>
-        <div class="cover-sub">
-          <p><span class="l">Safe to spend a day</span><span class="v">${fmtINR(safeToSpend(stats).perDay)}</span></p>
-          <p><span class="l">Saved so far</span><span class="v" style="color:#8FCBA6">${fmtINR(stats.totalSaving)}</span></p>
-        </div>
+        ${known ? `<div class="cover-sub">
+          <p><span class="l">Safe to spend a day</span><span class="v" style="color:#8FCBA6">${fmtINR(safeToSpend(stats).perDay)}</span></p>
+          <p><span class="l">Spent this month</span><span class="v">${fmtINR(stats.monthExpenseReal)}</span></p>
+        </div>` : ""}
       </div>` : `<div class="cover slim">
-        <div style="min-width:0"><p class="cover-title" role="heading" aria-level="1">${UI.tab === "review" ? "Year in review" : byKey(UI.tab)[2]}</p>${sync}</div>
-        <div class="cover-side"><p class="cover-label">Cash in hand</p><p class="cover-amt">${fmtINR(stats.cashInHand)}</p></div>
+        <div style="min-width:0"><p class="cover-title" role="heading" aria-level="1">${TITLES[UI.tab] || byKey(UI.tab)[2]}</p>${sync}</div>
+        <div class="cover-side">${known ? `<p class="cover-label">Total money</p><p class="cover-amt">${fmtINR(stats.cashInHand)}</p>` : ""}</div>
       </div>`;
   const appHtml = `
     <div class="app">
@@ -111,7 +117,6 @@ function renderPage() {
         <div class="sidebar-nav" role="navigation" aria-label="Main">${sidebarHtml}</div>
         <div class="sidebar-foot">
           <p style="margin:0 0 8px;word-break:break-all">${esc(AUTH.user.email)}</p>
-          <button class="btn-ghost" style="width:100%;padding:8px;font-size:12.5px" data-click="doSignOut()">Sign out</button>
         </div>
       </div>
       <div class="app-col">${appHtml}</div>
@@ -122,7 +127,6 @@ function renderPage() {
       <div class="sidebar-nav" role="navigation" aria-label="Main">${drawerNavHtml}</div>
       <div class="sidebar-foot">
         <p style="margin:0 0 8px;word-break:break-all">${esc(AUTH.user.email)}</p>
-        <button class="btn-ghost" style="width:100%;padding:8px;font-size:12.5px" data-click="doSignOut()">Sign out</button>
       </div>
     </div>
     ${UI.showForm ? viewSheet() : ""}
@@ -144,6 +148,9 @@ function renderPage() {
    Only the functions listed here can be called, and only with plain values: 'text', a number, this, this.value, this.checked.
    An empty data-click="" stops the click there (used on sheets, so a tap inside doesn't reach the backdrop). */
 const ACTIONS = {
+  resendConfirmation,
+  rememberFold, showCategory, showDay, toggleHistPanel, toggleBudgetAll, askForMoney, showLoan,
+  addToSum, pickCategory, showAllCats, onNoteInput, drawSummary, toggleDetails, toggleMoveRow, switchTo, showQuick, saveStart, skipStart, showStart,
   updateNow, updateLater, checkUpdateTapped, closeNews, openQuickAdd,
   applyQuick, deletePurchase, openBalanceCheck, closeBalanceCheck, updateBalanceGap, submitBalanceCheck, toggleParts, updateParts, addPart, removePart, onAmountInput, onCategoryChange,
   addAccount, addCategory, addSplitPerson, applyFrequent, applyPreset, changePin, clearAllData, clearHistFilters, closeAccounts, 

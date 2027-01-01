@@ -19,7 +19,7 @@ function parseCsv(text) {
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
-    else if (c === '"' && /^\s*=?$/.test(cur)) q = true; // a quote inside the text (5" pipe) is just a character
+    else if (c === '"' && cur.length < 20 && /^\s*=?$/.test(cur)) q = true; // a quote inside the text (5" pipe) is just a character
     else if (c === delim) { row.push(cur); cur = ""; }
     else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cur); cur = ""; if (row.some(x => x.trim() !== "")) rows.push(row); row = []; }
     else cur += c;
@@ -180,9 +180,9 @@ function viewCsvSheet() {
   const nNew = cands.filter(x => x.include).length, nDup = cands.filter(x => x.duplicate).length, nSkip = cands.filter(x => x.skip).length;
   const preview = cands.slice(0, 60).map(x => {
     const status = x.skip ? `<span style="color:var(--danger)">${esc(x.skip)}</span>` : x.duplicate ? `<span style="color:var(--withdraw)">Looks like one you have</span>` : `<span style="color:var(--saving)">New</span>`;
-    return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:12px">
+    return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px">
       <input type="checkbox" ${x.include ? "checked" : ""} ${x.skip ? "disabled" : ""} aria-label="Import ${esc(x.note || "this row")}" data-change="csvToggle(${x.idx})" style="flex-shrink:0"/>
-      <span style="flex:1;min-width:0"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.note || "(no description)")}</span><span style="display:block;font-size:10.5px;color:var(--ink-faint)">${x.date ? fmtDateFull(x.date) : "?"}${x.skip ? "" : " \u00b7 " + esc(x.category)} \u00b7 ${status}</span></span>
+      <span style="flex:1;min-width:0"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.note || "(no description)")}</span><span style="display:block;font-size:12px;color:var(--ink-faint)">${x.date ? fmtDateFull(x.date) : "?"}${x.skip ? "" : " \u00b7 " + esc(x.category)} \u00b7 ${status}</span></span>
       <span class="num" style="font-weight:700;flex-shrink:0;color:${x.type === "income" ? "var(--saving)" : x.type === "expense" ? "var(--expense)" : "var(--ink-faint)"}">${x.type ? (x.type === "income" ? "+" : "\u2212") + fmtINR(x.amount) : "\u2014"}</span></div>`;
   }).join("");
   const modeOpt = (v, l) => `<option value="${v}" ${c.mode === v ? "selected" : ""}>${l}</option>`;
@@ -204,15 +204,15 @@ function viewCsvSheet() {
         ${c.mode === "typed" ? sel("Type column", "type", false) : ""}
       </div>
       <div class="flex-gap" style="flex-wrap:wrap">${sel("Description column", "desc", true)}${sel("Category column", "category", true)}</div>
-      ${c.map.kind >= 0 ? `<p style="font-size:11.5px;color:var(--ink-soft);margin:0">Need / want tags from the \u201c${esc(col(c.map.kind))}\u201d column will be imported too.</p>` : ""}
-      ${c.mode === "single" ? `<label style="display:flex;gap:8px;align-items:center;font-size:12.5px"><input type="checkbox" ${c.invert ? "checked" : ""} data-change="csvOptSet('invert', this.checked)"/> Flip signs (credit-card statements show spends as positive)</label>` : ""}
-      <label style="display:flex;gap:8px;align-items:center;font-size:12.5px"><input type="checkbox" ${c.autoCat ? "checked" : ""} data-change="csvOptSet('autoCat', this.checked)"/> Guess categories from the description (Swiggy \u2192 Food, Uber \u2192 Transport\u2026)</label>
+      ${c.map.kind >= 0 ? `<p style="font-size:12.5px;color:var(--ink-soft);margin:0">Need / want tags from the \u201c${esc(col(c.map.kind))}\u201d column will be imported too.</p>` : ""}
+      ${c.mode === "single" ? `<label style="display:flex;gap:8px;align-items:center;font-size:13.5px"><input type="checkbox" ${c.invert ? "checked" : ""} data-change="csvOptSet('invert', this.checked)"/> Flip signs (credit-card statements show spends as positive)</label>` : ""}
+      <label style="display:flex;gap:8px;align-items:center;font-size:13.5px"><input type="checkbox" ${c.autoCat ? "checked" : ""} data-change="csvOptSet('autoCat', this.checked)"/> Guess categories from the description (Swiggy \u2192 Food, Uber \u2192 Transport\u2026)</label>
       <div><label class="fl" for="csvAccount">Import into account</label><select id="csvAccount" data-change="csvOptSet('account', this.value)">${accountOptions(CSV.account)}</select></div>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 4px"><p style="font-size:13px;font-weight:700;margin:0">Preview</p><p style="font-size:11.5px;color:var(--ink-soft);margin:0">${nNew} to import \u00b7 ${nDup} possible duplicate${nDup === 1 ? "" : "s"} \u00b7 ${nSkip} skipped</p></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 4px"><p style="font-size:14px;font-weight:700;margin:0">Preview</p><p style="font-size:12.5px;color:var(--ink-soft);margin:0">${nNew} to import \u00b7 ${nDup} possible duplicate${nDup === 1 ? "" : "s"} \u00b7 ${nSkip} skipped</p></div>
     <div>${preview || `<p class="muted">No rows.</p>`}${cands.length > 60 ? `<p class="muted" style="margin:8px 0 0">Showing the first 60 of ${cands.length} rows. Every selected row is imported.</p>` : ""}</div>
-    <p style="font-size:11px;color:var(--ink-faint);margin:10px 0 0">Possible duplicates have the same date, type and amount as an entry you already have, so they\u2019re left out. Tick one to import it anyway.</p>
-    ${c.error ? `<p style="font-size:12px;color:var(--danger);margin:8px 0 0">${esc(c.error)}</p>` : ""}
+    <p style="font-size:12px;color:var(--ink-faint);margin:10px 0 0">Possible duplicates have the same date, type and amount as an entry you already have, so they\u2019re left out. Tick one to import it anyway.</p>
+    ${c.error ? `<p style="font-size:13px;color:var(--danger);margin:8px 0 0">${esc(c.error)}</p>` : ""}
     <div class="flex-gap" style="margin-top:16px"><button class="btn-ghost" style="flex:1" data-click="csvCancel()">Cancel</button><button class="btn-primary" style="flex:1" data-click="csvImportDo()">Import ${nNew} ${nNew === 1 ? "entry" : "entries"}</button></div>
   </div></div>`;
 }
