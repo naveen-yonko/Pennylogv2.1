@@ -50,19 +50,15 @@ if (window.addEventListener) {
 
 // ---- what's new ---- Shown on Home once per device and version. Change this list with APP_VERSION.
 const NEWS = [
-  ["New look", "Cleaner pages, a picture for every category, and a two-column layout on computers."],
-  ["Menu always in reach", "The menu now stays at the bottom of the screen, with + to add an entry. Income, Savings, Loans and Goals are under More."],
-  ["Quick add", "Type \u201cchai 20 yesterday\u201d or paste a bank message.", "openQuickAdd()", "Try it"],
-  ["Balance check", "Compare an account with your real balance and log what's missing.", "openAccounts()", "Open"],
+  ["Adding is quicker", "Amount first, then tap a category. You can type sums like 120+45."],
+  ["Shorter Home", "What's due, your budget and recent entries come first. Charts are under More about this month."],
+  ["New Settings page", "Accounts, categories, backup, PIN and dark mode are together, under More."],
+  ["The Back button works", "It closes a form or goes back a page instead of leaving the app."],
 ];
 function newsSeen() { try { return localStorage.getItem(NEWS_KEY) === APP_VERSION; } catch (e) { return true; } }
 function closeNews() { try { localStorage.setItem(NEWS_KEY, APP_VERSION); } catch (e) { /* ignore */ } render(); }
 function newsCard() {
   if (newsSeen() || !DB.txns.length) return ""; // a brand-new user has nothing to compare with
-  return `<div class="card" style="border-color:var(--brass)">
-    ${sectionLabel("What's new in " + APP_VERSION)}
-    ${NEWS.map(([title, text, action, label]) => `<div class="row" style="cursor:default;gap:12px"><div style="min-width:0"><p style="font-size:13.5px;font-weight:600;margin:0">${title}</p><p style="font-size:12px;color:var(--ink-soft);margin:2px 0 0">${text}</p></div>
-      ${action ? `<button class="btn-ghost" style="flex-shrink:0;padding:8px 12px;font-size:12.5px" data-click="${action}" aria-label="${label}: ${title}">${label}</button>` : ""}</div>`).join("")}
-    <button class="btn-primary" style="margin-top:12px" data-click="closeNews()">Got it</button></div>`;
+  return `<div class="wide">${fold("news", "What's new in " + APP_VERSION, `<div class="card">${NEWS.map(([title, text]) => `<div class="row" style="cursor:default"><div><p style="font-size:15px;font-weight:600;margin:0">${title}</p><p style="font-size:13px;color:var(--ink-soft);margin:2px 0 0">${text}</p></div></div>`).join("")}
+    <button class="btn-primary" style="margin-top:12px" data-click="closeNews()">Got it</button></div>`)}</div>`;
 }
-function openQuickAdd() { openForm("expense"); const el = document.getElementById("quickText"); if (el && el.focus) el.focus(); }

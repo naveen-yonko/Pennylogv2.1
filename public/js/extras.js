@@ -40,7 +40,7 @@ function splitBlock(type) {
   if (type !== "expense") return "";
   if (UI.editingId) {
     const t = DB.txns.find(x => x.id === UI.editingId);
-    return t && t.splitId ? `<p class="split-hint">This is your share of a split bill. What the others owe you is on the Loans page, under Owed to me, and does not change if you edit this.</p>` : "";
+    return t && t.splitId ? `<p class="split-hint">This is your share of a split bill. What the others owe you is on the Lend & borrow page, under Owed to me, and does not change if you edit this.</p>` : "";
   }
   const toggle = `<label class="split-toggle"><input type="checkbox" id="splitOn" ${SPLIT.on ? "checked" : ""} data-change="toggleSplit(this.checked)"/> Split with others</label>`;
   if (!SPLIT.on) return toggle;
@@ -55,7 +55,7 @@ function splitBlock(type) {
     <div class="flex-gap"><button type="button" class="srcbtn ${custom ? "" : "on-income"}" data-click="setSplitMode('equal')">Equal shares</button><button type="button" class="srcbtn ${custom ? "on-income" : ""}" data-click="setSplitMode('custom')">Custom shares</button></div>
     ${rows}
     <datalist id="splitPeople">${loanPeople().map(p => `<option value="${esc(p.name)}"></option>`).join("")}</datalist>
-    ${SPLIT.rows.length < SPLIT_MAX ? `<button type="button" class="btn-ghost" style="padding:8px;font-size:12.5px" data-click="addSplitPerson()">Add person</button>` : ""}
+    ${SPLIT.rows.length < SPLIT_MAX ? `<button type="button" class="btn-ghost" style="padding:8px;font-size:13.5px" data-click="addSplitPerson()">Add person</button>` : ""}
     <p id="splitPreview" class="split-hint" aria-live="polite"></p>
   </div>`;
 }
@@ -73,7 +73,7 @@ function drawSplit() {
   w.innerHTML = splitBlock(UI.formType);
   showSplitPreview();
 }
-function toggleSplit(on) { readSplitRows(); SPLIT.on = !!on; if (on && PARTS.on) toggleParts(false); drawSplit(); const el = document.getElementById("splitOn"); if (el && el.focus) el.focus(); }
+function toggleSplit(on) { readSplitRows(); SPLIT.on = !!on; if (on && PARTS.on) toggleParts(false); drawSplit(); drawSummary(); const el = document.getElementById("splitOn"); if (el && el.focus) el.focus(); }
 function setSplitMode(m) { readSplitRows(); SPLIT.mode = m === "custom" ? "custom" : "equal"; drawSplit(); }
 function addSplitPerson() {
   readSplitRows();
@@ -93,7 +93,7 @@ function updateSplitPreview() {
 }
 function showSplitPreview() {
   const el = document.getElementById("splitPreview"), amt = document.getElementById("fAmount");
-  if (el && amt) el.textContent = splitPreviewText(Number(amt.value));
+  if (el && amt) el.textContent = splitPreviewText(readAmount());
 }
 
 // What you log often: same type + category + note, 3 or more times in the last 90 days. Presets and
@@ -120,11 +120,6 @@ function frequentEntries(type) {
     return { type: g.type, category: g.category, label: g.label, kind: g.kind, last: g.last, count: s.length, amount: s[Math.floor((s.length - 1) / 2)] };
   }).sort((a, b) => (b.count - a.count) || b.last.localeCompare(a.last)).slice(0, 5);
 }
-function freqBlock(type) {
-  FREQ = UI.editingId ? [] : frequentEntries(type);
-  if (!FREQ.length) return "";
-  return `<div><label class="fl">You often log</label><div class="chips" style="margin:0">${FREQ.map((f, i) => `<button type="button" class="chip freq-chip" data-click="applyFrequent(${i})">${esc(f.label || f.category)} ${fmtINR(f.amount)}</button>`).join("")}</div></div>`;
-}
 function applyFrequent(i) { if (FREQ[i]) fillSheet(FREQ[i]); }
 
 // One limit for everything you spend in a month. "Previous balance" is not counted: that money was spent
@@ -145,18 +140,18 @@ function budgetNotice(cat, before) {
   else if (crossed(before.all, now.all, 80)) out.push("You have used " + Math.round(now.all) + "% of your total monthly budget.");
   return out.join(" ");
 }
-function onOverallBudgetChange(val) { const v = Number(val); saveGoalsPatch({ overallBudget: v > 0 ? v : 0 }); render(); }
+function onOverallBudgetChange(val) { const v = Number(val); saveGoalsPatch({ overallBudget: v > 0 ? v : 0 }); renderSettled(); }
 function overallBudgetCard(stats) {
   const b = DB.goals.overallBudget || 0, spent = stats.monthExpenseReal;
   const pct = b > 0 ? (spent / b) * 100 : 0;
   const cats = Object.values(DB.goals.monthlyBudgets || {}).reduce((s, v) => s + (Number(v) || 0), 0);
   return `<div class="card">${sectionLabel("Total monthly budget")}
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><label for="overallBudget" style="font-size:13px">All spending (\u20B9)</label>
-      <input id="overallBudget" type="number" min="0" step="500" placeholder="0" value="${b || ""}" style="width:110px;height:34px;font-size:13px" data-change="onOverallBudgetChange(this.value)"/></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><label for="overallBudget" style="font-size:14px">All spending (\u20B9)</label>
+      <input id="overallBudget" type="number" min="0" step="500" placeholder="0" value="${b || ""}" style="width:112px" data-change="onOverallBudgetChange(this.value)"/></div>
     ${b > 0 ? `<div class="track" style="margin-top:10px"><div class="fill" style="width:${Math.min(100, pct)}%;background:${pct >= 100 ? "var(--danger)" : pct >= 80 ? "var(--withdraw)" : "var(--saving)"}"></div></div>
-    <p style="font-size:11.5px;color:var(--ink-soft);margin:6px 0 0">${fmtINR(spent)} of ${fmtINR(b)} spent, ${spent > b ? fmtINR(spent - b) + " over" : fmtINR(b - spent) + " left"}</p>` : `<p class="muted" style="margin:8px 0 0">Set one limit for the whole month. Leave it at 0 for no limit.</p>`}
-    ${b > 0 && cats > b ? `<p style="font-size:11.5px;color:var(--withdraw);margin:6px 0 0">Your category budgets add up to ${fmtINR(cats)}, more than this limit.</p>` : ""}
-    ${b > 0 && stats.monthClearance > 0 ? `<p style="font-size:11px;color:var(--ink-faint);margin:6px 0 0">Previous balance (${fmtINR(stats.monthClearance)}) is not counted here, as it was spent last month.</p>` : ""}</div>`;
+    <p style="font-size:12.5px;color:var(--ink-soft);margin:6px 0 0">${fmtINR(spent)} of ${fmtINR(b)} spent, ${spent > b ? fmtINR(spent - b) + " over" : fmtINR(b - spent) + " left"}</p>` : `<p class="muted" style="margin:8px 0 0">Set one limit for the whole month. Leave it at 0 for no limit.</p>`}
+    ${b > 0 && cats > b ? `<p style="font-size:12.5px;color:var(--withdraw);margin:6px 0 0">Your category budgets add up to ${fmtINR(cats)}, more than this limit.</p>` : ""}
+    ${b > 0 && stats.monthClearance > 0 ? `<p style="font-size:12px;color:var(--ink-faint);margin:6px 0 0">Previous balance (${fmtINR(stats.monthClearance)}) is not counted here, as it was spent last month.</p>` : ""}</div>`;
 }
 
 // Sorts this month's expenses into recurring bills already paid (paidIds) and recurring bills still due.
@@ -199,7 +194,7 @@ function forecastCard(stats) {
   const parts = [`${fmtINR(f.spent)} spent so far`];
   if (f.pace > 0) parts.push(`${fmtINR(f.pace)} at your everyday pace of ${fmtINR(f.perDay)} a day`);
   if (f.bills > 0) parts.push(`${fmtINR(f.bills)} of bills and loan interest still due`);
-  return `<div class="card">${sectionLabel("Month-end forecast")}<div><span class="num" style="font-size:20px;font-weight:700">${fmtINR(f.total)}</span><span style="font-size:12px;color:var(--ink-soft)"> likely spent by ${fmtDateShort(f.lastDate)}</span></div>
-    ${b > 0 ? `<p style="font-size:12.5px;font-weight:600;margin:6px 0 0;color:${diff > 0 ? "var(--danger)" : "var(--saving)"}">${diff > 0 ? `${fmtINR(diff)} over` : diff < 0 ? `${fmtINR(-diff)} under` : "Right on"} your ${fmtINR(b)} budget</p>` : ""}
-    <p style="font-size:11.5px;color:var(--ink-faint);margin:6px 0 0">${parts.join(" + ")}</p></div>`;
+  return `<div class="card">${sectionLabel("Month-end forecast")}<div><span class="num" style="font-size:20px;font-weight:700">${fmtINR(f.total)}</span><span style="font-size:13px;color:var(--ink-soft)"> likely spent by ${fmtDateShort(f.lastDate)}</span></div>
+    ${b > 0 ? `<p style="font-size:13.5px;font-weight:600;margin:6px 0 0;color:${diff > 0 ? "var(--danger)" : "var(--saving)"}">${diff > 0 ? `${fmtINR(diff)} over` : diff < 0 ? `${fmtINR(-diff)} under` : "Right on"} your ${fmtINR(b)} budget</p>` : ""}
+    <p style="font-size:12.5px;color:var(--ink-faint);margin:6px 0 0">${parts.join(" + ")}</p></div>`;
 }

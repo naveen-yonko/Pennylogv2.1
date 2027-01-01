@@ -89,20 +89,21 @@ function parseQuick(input) {
   return { type, amount: best ? best.v : 0, date: when ? when.iso : todayIso(), note, category: quickCategory(type, note) };
 }
 function quickBlock() {
-  if (UI.editingId) return "";
-  return `<div class="quick-add" data-enter><label class="fl" for="quickText">Quick add, or paste a bank message</label>
-    <div class="flex-gap"><input id="quickText" type="text" autocomplete="off" placeholder="chai 20 yesterday" style="flex:1"/><button type="button" class="btn-primary" style="width:auto;padding:0 16px;font-size:13px" data-click="applyQuick()">Fill</button></div>
+  if (UI.editingId || !UI.quickMode) return "";
+  return `<div class="quick-add" data-enter><label class="fl" for="quickText">Say it in a few words, or paste a bank message</label>
+    <div class="flex-gap"><input id="quickText" type="text" autocomplete="off" placeholder="chai 20 yesterday" style="flex:1"/><button type="button" class="btn-primary" style="width:auto;padding:0 16px;font-size:14px" data-click="applyQuick()">Fill</button></div>
     <p id="quickMsg" class="split-hint" role="status"></p></div>`;
 }
 function applyQuick() {
   const box = document.getElementById("quickText"), msg = document.getElementById("quickMsg"), r = parseQuick(box.value);
   if (r.error) { msg.textContent = r.error; return; }
   fillSheet({ type: r.type, category: r.category, amount: r.amount || "", label: r.note });
-  document.getElementById("fDate").value = r.date;
+  document.getElementById("fDate").value = r.date; drawSummary();
   box.value = "";
   if (!r.amount) { msg.textContent = "No amount found. Type it below."; document.getElementById("fAmount").focus(); return; }
   const twice = DB.txns.some(t => t.type === r.type && t.date === r.date && t.amount === r.amount);
   msg.textContent = `${TYPE_META[r.type].label} ${fmtExact(r.amount)}, ${r.category}, ${fmtDateShort(r.date)}. ${twice ? "You already have an entry with this date and amount, so check it isn't the same one." : "Check it, then add."}`;
+  focusEl(document.getElementById("sheetAdd")); // closes the phone keyboard, and a second Enter saves
 }
 
 // Home-screen shortcuts (manifest.json) open the app with one of these after the #
@@ -111,8 +112,8 @@ function openShortcut() {
   if (typeof location === "undefined" || !Object.prototype.hasOwnProperty.call(SHORTCUTS, location.hash || "")) return;
   if (!AUTH.user || LOCK.mode || !(AUTH.hasLocal || SYNC.loaded) || isEditing()) return; // tried again on the next redraw
   const [type, field] = SHORTCUTS[location.hash];
-  history.replaceState(null, "", location.pathname); // so a refresh doesn't open the form again
-  openForm(type);
+  history.replaceState(history.state || null, "", location.pathname); // so a refresh doesn't open the form again
+  UI.quickMode = field === "quickText"; openForm(type);
   const el = document.getElementById(field); if (el && el.focus) el.focus();
 }
 if (window.addEventListener) window.addEventListener("hashchange", openShortcut);

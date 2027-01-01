@@ -19,7 +19,7 @@ function partsBlock(type) {
   if (type !== "expense") return "";
   if (UI.editingId) {
     const t = DB.txns.find(x => x.id === UI.editingId);
-    return t && t.groupId ? `<p class="split-hint">This is one part of a ${fmtExact(groupTotal(t.groupId))} purchase. Editing or deleting it changes only this part.</p><button type="button" class="btn-ghost" style="padding:8px;font-size:12.5px" data-click="deletePurchase('${t.groupId}')">Delete the whole purchase</button>` : "";
+    return t && t.groupId ? `<p class="split-hint">This is one part of a ${fmtExact(groupTotal(t.groupId))} purchase. Editing or deleting it changes only this part.</p><button type="button" class="btn-ghost" style="padding:8px;font-size:13.5px" data-click="deletePurchase('${t.groupId}')">Delete the whole purchase</button>` : "";
   }
   const toggle = `<label class="split-toggle"><input type="checkbox" id="partsOn" ${PARTS.on ? "checked" : ""} data-change="toggleParts(this.checked)"/> Split across categories</label>`;
   if (!PARTS.on) return toggle;
@@ -29,7 +29,7 @@ function partsBlock(type) {
       <div style="width:92px"><label class="fl" for="partAmt${i}">Amount (\u20B9)</label><input id="partAmt${i}" type="number" min="0" step="0.01" placeholder="0" value="${esc(r.amt)}" data-input="updateParts()"/></div>
       ${PARTS.rows.length > 1 ? `<button type="button" class="split-del" data-click="removePart(${i})" aria-label="Remove part ${i + 1}">${icon("close", 15)}</button>` : ""}
     </div>`).join("")}
-    ${PARTS.rows.length < PARTS_MAX ? `<button type="button" class="btn-ghost" style="padding:8px;font-size:12.5px" data-click="addPart()">Add another part</button>` : ""}
+    ${PARTS.rows.length < PARTS_MAX ? `<button type="button" class="btn-ghost" style="padding:8px;font-size:13.5px" data-click="addPart()">Add another part</button>` : ""}
     <p id="partsPreview" class="split-hint" aria-live="polite"></p></div>`;
 }
 function deletePurchase(groupId) {
@@ -47,14 +47,14 @@ function drawParts() { const w = document.getElementById("partsWrap"); if (w) { 
 function showPartsPreview() {
   const el = document.getElementById("partsPreview"), amt = document.getElementById("fAmount"), cat = document.getElementById("fCategory");
   if (!el || !amt || !cat) return;
-  const p = Number(amt.value) > 0 && PARTS.rows.every(r => r.cat && r.amt) ? partsPlan(Number(amt.value), cat.value, PARTS.rows) : null;
+  const total = readAmount(), p = total > 0 && cat.value && PARTS.rows.every(r => r.cat && r.amt) ? partsPlan(total, cat.value, PARTS.rows) : null;
   el.textContent = !p ? "" : p.error || p.parts.map(x => x.category + " " + fmtExact(x.amount)).join(", ") + ".";
 }
 function updateParts() { if (!PARTS.on || UI.editingId || UI.formType !== "expense") return; readParts(); showPartsPreview(); }
 function toggleParts(on) {
   readParts(); PARTS.on = !!on;
   if (on && SPLIT.on) toggleSplit(false); // one kind of split at a time
-  drawParts(); const el = document.getElementById("partsOn"); if (el && el.focus) el.focus();
+  drawParts(); drawSummary(); const el = document.getElementById("partsOn"); if (el && el.focus) el.focus();
 }
 function addPart() { readParts(); if (PARTS.rows.length < PARTS_MAX) PARTS.rows.push({ cat: "", amt: "" }); drawParts(); const el = document.getElementById("partCat" + (PARTS.rows.length - 1)); if (el && el.focus) el.focus(); }
 function removePart(i) { readParts(); if (PARTS.rows.length > 1) PARTS.rows.splice(i, 1); drawParts(); }

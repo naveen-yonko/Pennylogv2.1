@@ -30,6 +30,24 @@ function focusEl(el, caret) {
   el.focus({ preventScroll: true });
   if (caret) try { el.setSelectionRange(caret[0], caret[1]); } catch (e) { /* not a text field */ }
 }
+// A field that saves itself (a budget, a balance) changes at the moment you tap something else. Redrawing right then
+// would swap the button out from under the finger, so the redraw waits until the tap is over, and while you type elsewhere.
+let PRESSING = false, SETTLE = null;
+function renderSettled() {
+  if (window.PENNYLOG_TEST) return render();
+  SETTLE = { from: document.activeElement }; setTimeout(trySettle, 0);
+}
+function inField(el) { return !!el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName || ""); }
+function trySettle() {
+  if (!SETTLE || PRESSING) return;
+  const el = document.activeElement;
+  if (inField(el) && el !== SETTLE.from) return; // tried again when that field is left
+  SETTLE = null; render();
+}
+function onPress(down) {
+  if (down) { PRESSING = true; return; }
+  setTimeout(() => { PRESSING = false; trySettle(); flushLater(); }, 40); // the click comes just after the release
+}
 function captureFocus() {
   const active = describeEl(document.activeElement);
   // Safari does not focus a button when it is clicked, so remember what was pressed as well
@@ -45,6 +63,7 @@ function restoreFocus(f) {
     SHEET = { key, opener: key ? opener : null };
     if (!key) { focusEl(findEl(opener) || document.querySelector(".content")); return; }
     const touch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches; // don't pop up the phone keyboard
+    if ((touch || UI.quickMode) && UI.showForm && !UI.editingId) { focusEl(document.getElementById(UI.quickMode ? "quickText" : "fAmount") || top); return; }
     focusEl((!touch && top.hasAttribute("data-enter") && (top.querySelector("#fAmount") || top.querySelector("input:not([disabled]), select:not([disabled])"))) || top);
     return;
   }
@@ -76,12 +95,15 @@ function onUiKey(e) {
 // the sheet and lose what was typed. Only a press that starts AND ends on the backdrop closes it.
 function onBackdropGuard(e) {
   const isBackdrop = (el) => !!(el && el.classList && el.classList.contains("sheet-backdrop"));
-  if (isBackdrop(e.target) && ((PRESS.down && !isBackdrop(PRESS.down)) || (PRESS.up && !isBackdrop(PRESS.up)))) { e.stopImmediatePropagation(); e.preventDefault(); }
+  if (isBackdrop(e.target) && ((PRESS.down && !isBackdrop(PRESS.down)) || (PRESS.up && !isBackdrop(PRESS.up)))) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+  if (isBackdrop(e.target) && !okToClose(e.target.querySelector(".sheet"))) { e.stopImmediatePropagation(); e.preventDefault(); }
 }
 document.addEventListener("keydown", onUiKey);
 if (window.addEventListener) {
   window.addEventListener("mousedown", (e) => { PRESS = { down: e.target, up: null }; }, true);
   window.addEventListener("mouseup", (e) => { PRESS.up = e.target; }, true);
   window.addEventListener("click", onBackdropGuard, true);
+  ["pointerdown", "mousedown"].forEach(t => window.addEventListener(t, () => onPress(true), true));
+  ["pointerup", "pointercancel", "mouseup"].forEach(t => window.addEventListener(t, () => onPress(false), true));
 }
 (function () { const el = document.getElementById("toast"); if (el && el.setAttribute) { el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite"); } })();

@@ -52,6 +52,7 @@ function sanitizeDB(d) {
   const budgets = {};
   if (isObj(g.monthlyBudgets)) Object.keys(g.monthlyBudgets).forEach(k => { if (k !== "__proto__") budgets[k] = Math.max(0, num(g.monthlyBudgets[k])); });
   g.monthlyBudgets = budgets;
+  if (has(g, "started")) g.started = !!g.started;
   g.custom = list(g.custom, "goal");
   g.custom.forEach(x => { x.name = text(x.name, 80) || "Goal"; x.target = Math.max(0, num(x.target)); x.date = /^\d{4}-(0[1-9]|1[0-2])$/.test(x.date || "") ? x.date : ""; });
   if (Array.isArray(g.accounts)) { g.accounts = list(g.accounts, "acc"); g.accounts.forEach(a => { a.name = text(a.name, 80) || "Account"; a.opening = num(a.opening); if (has(a, "credit")) a.credit = !!a.credit; if (has(a, "lastChecked") && !isIsoDate(a.lastChecked)) delete a.lastChecked; }); }
@@ -100,10 +101,10 @@ function loadLocalDB() {
   return emptyDB();
 }
 // Returns false when the browser refuses (storage full or blocked); the cloud save still goes ahead
-function saveLocalDB() { try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); return true; } catch (e) { return false; } }
+function saveLocalDB() { if (!ownsStorage()) return false; try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); return true; } catch (e) { return false; } }
 
 let DB = normalizeDB(loadLocalDB());
-let UI = { tab: "home", showForm: false, formType: "expense", editingId: null, recurringOpen: false, goalFormOpen: false, presetFormOpen: false, editingPresetId: null, editingRecId: null, personOpen: null, reviewYear: "", formKind: "", kindTouched: false, showTransfer: false, editingTransferId: null, showAccounts: false, checkAcct: null, showLoanForm: false, loanPay: null, loanOpenId: null, loanFormDir: "borrow", loanView: "owe", catTab: "expense", formAccount: null, lastAccount: null, formSource: "income", showWithdraw: false, pwVisible: false, mobileMenuOpen: false, listScope: "month", histFilter: "all", histQ: "", histCat: "", histAcct: "", histFrom: "", histTo: "", rowLimit: 200 };
+let UI = { tab: "home", showForm: false, formType: "expense", editingId: null, recurringOpen: false, goalFormOpen: false, presetFormOpen: false, editingPresetId: null, editingRecId: null, personOpen: null, reviewYear: "", formKind: "", kindTouched: false, showTransfer: false, editingTransferId: null, showAccounts: false, checkAcct: null, showLoanForm: false, loanPay: null, loanOpenId: null, loanFormDir: "borrow", loanView: "owe", catTab: "expense", formAccount: null, lastAccount: null, formSource: "income", showWithdraw: false, pwVisible: false, mobileMenuOpen: false, listScope: "month", histFilter: "all", histQ: "", histCat: "", histAcct: "", histFrom: "", histTo: "", rowLimit: 200, formMore: false, quickMode: false, catTouched: false, catsAll: false, showStart: false, histOpen: false, budgetAll: false, open: {} };
 let AUTH = { user: null, ready: false, mode: "login", error: "", syncState: "offline" };
 
 const OWNER_KEY = "pennylog-owner";

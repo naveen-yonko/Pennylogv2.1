@@ -3,13 +3,13 @@
 **Read this first.** Keep it updated at the end of every piece of work (changelog + any new rule).
 
 ## Where we are right now (handoff summary, update every session)
-- **Current: v4.2** (Dec 2026): security and sync overhaul, new folders, and the features in the changelog.
+- **Current: v5.0** (Dec 2026): security and sync overhaul, new folders, and the features in the changelog.
 - **Checked in desktop Chrome** with the production headers and a fake Firebase. Not checked: real Firebase, a real phone, Safari.
 
 ## Quick start (every session)
 ```
 git clone https://github.com/naveen-yonko/Pennylogv2.1 && cd Pennylogv2.1
-node tests/tests.js   # 791 checks, no install needed; must end with "0 failed"
+node tests/tests.js   # 819 checks, no install needed; must end with "0 failed"
 ```
 
 ## What it is
@@ -30,6 +30,8 @@ PennyLog is a personal expense / income / savings / loan tracker for one person:
 | `public/js/pages.js, sheets.js, charts.js, review.js, auth.js, device.js` | views; `device.js` also has the PIN and theme |
 | `public/js/extras.js` | split with people, frequent entries, total budget, forecast |
 | `public/js/quick-add.js, split-category.js, balance-check.js` | one feature each |
+| `public/js/entry-form.js` | sums in the amount box, category tiles, details line, first-run card, "close without saving?" |
+| `public/js/navigation.js` | the phone's Back button (`NAV`, `PARENT` pages) |
 | `public/js/updates.js` | new-version message and the What's new card |
 | `public/js/csv-import.js, a11y.js, actions.js` | bank import; focus and keyboard; what buttons do |
 | `public/js/main.js` | `render()`, the `ACTIONS` allowlist, start-up. Loaded last |
@@ -43,6 +45,11 @@ PennyLog is a personal expense / income / savings / loan tracker for one person:
 - **No inline handlers.** The security policy blocks them. Use `data-click` / `data-change` / `data-input` / `data-submit="fn('id', 1, this.value)"` and add `fn` to `ACTIONS` in `main.js`. `data-click=""` stops the click going further.
 - **Every stored field must pass `sanitizeDB()`**: ids, numbers, dates and lists from the cloud or a backup are cleaned there. Add new fields to it.
 - **Sync:** changes save locally first, then `mergeDB(base, local, cloud)` runs in a Firestore transaction, so two devices (or offline edits) are merged entry by entry. Nothing is uploaded before the first cloud copy arrives. Unsent changes are kept in `pennylog-sync-v1`. `renderSoon()` waits while someone is typing.
+- **Self-saving fields** (budgets, balances, names) must call `renderSettled()`, not `render()`: `change` fires while the finger is already on the next button, and a redraw there swallows the tap.
+- **Every save shows a toast** with Undo: `takeSnap()` before, `showToast(text, snap)` after.
+- **The category** lives in a hidden `<select id="fCategory">`; tiles set it (`pickCategory`). Read the amount with `readAmount()`, never `Number(...)`.
+- **Passing user text to an action:** put it in `data-cat="${esc(x)}"` and pass `this`.
+- **`ownsStorage()`** guards every local save: a tab left over from another login must not write.
 - **New top-level fields** next to `txns/goals/recurring` are refused by `firestore.rules` until the rules are changed and published.
 - **New sheets** need `role="dialog" aria-modal="true" aria-labelledby tabindex="-1"`, a labelled input, and `data-enter` if Enter should press the main button. Blocks can be nested; Enter uses the nearest one.
 - `once("name", fn)` shares a result within one render. Use it for anything that loops over all entries.
@@ -53,7 +60,7 @@ PennyLog is a personal expense / income / savings / loan tracker for one person:
 - Rendering: `render()` rebuilds `#root.innerHTML` from state. Sheets (add entry, withdraw, transfer, accounts, loan form, loan pay) are overlays with **uncontrolled inputs**: read values in the submit handler. Never call `render()` on keystroke; for in-sheet changes mutate the DOM (see `setSheetType`, `refreshSheetExtras`, `togglePwVisible`).
 - `data-*` handlers must not embed user text in strings (an apostrophe breaks them). Pass **ids or list indexes** (`onBudgetChange(index, v)`, `renameCategory(type, idx, v)`).
 - **Dates are local time**: use `todayIso()/localIso()/monthKeyOffset()`. Never `toISOString()` for dates (UTC put IST entries on the wrong day).
-- Tabs: Home, Income, Spend, Savings, Loans, History, Goals, About. The phone's bottom menu has Home, Spend, add, History and More; More opens the drawer with every page. The desktop sidebar shows all.
+- Pages (`UI.tab`): home, expenses ("Spending"), history, income, savings, loans ("Lend & borrow"), bills, goals ("Budgets & goals"), settings, and categories / shortcuts / review, which open from another page. The phone's bottom menu has Home, Spending, add, History, More; More lists the rest. The desktop sidebar shows all.
 
 ## Data model
 Transaction (`DB.txns`, newest first): `{ id, type, amount, category, date "YYYY-MM-DD", note, account?, source?, from?, to?, loanId?, kind?, recurringId?, recurringMonth?, splitId?, groupId? }`
@@ -97,6 +104,7 @@ Migration path: keep all storage behind `saveDB / normalizeDB / onAuthChange`, m
 - This repo is public: no secrets, keys, real transactions or personal details in code, notes, commits or screenshots.
 
 ## Changelog (newest first)
+- **5.0** **Easier to use**, from a first-time-user test on a phone-sized screen and published research: add form is amount, category tiles, note, with the rest folded away; sums like `120+45`; a note picks its usual category; first-run balance card; no below-zero warnings until a balance or income is known; every save is confirmed with Undo; shorter Home; Settings page; Monthly bills page; History filters fold away; tap a category or a calendar day to see its entries; the Back button works; asks before a half-filled form is lost; ask a friend for money through the share menu; safe-to-spend never exceeds what is left of the total budget. **Fixed:** self-saving fields swallowed the next tap. **Security:** something deleted before the cloud answered came back (also "Erase all"); a tab left from another login could write into the new person's data; amounts are hidden in the app switcher when a PIN is set; PIN tries are shared by all tabs; a hostile CSV could freeze the app; new email accounts get a confirmation link.
 - **4.2 (sharing)** Search description, link preview tags, `robots.txt`, `sitemap.xml` and `icons/share.jpg` (1200x630, demo data). They hold the live address in full. A line on the phone login page says what the app is.
 - **4.2 (build only)** The build id is now a hash of the files in `dist/`, so the update message appears only when the app itself changes, not after README, test or notes commits.
 - **4.2** **New look.** Phone: full-width pages, menu fixed at the bottom (Home, Spend, + , History, More), short header with the page name; the big header is only on Home and shows safe-to-spend. Computer: cards in two columns (`.wide` spans both), forms open in the middle. `catLook()` / `txnLook()` in `core.js` pick a category's icon and colour (your own categories match by words in the name); charts use the same colours. Expense amounts in lists are neutral, money in is coloured. Amounts use the system font, Georgia is for titles. The add form's buttons stay in view. Animations run only when a page or sheet opens (`.enter`), never on a redraw.
@@ -127,7 +135,8 @@ Migration path: keep all storage behind `saveDB / normalizeDB / onAuthChange`, m
 - Two devices changing the *same* entry at the same time: one version wins. Different entries are merged.
 - Google sign-in uses a popup. The redirect fallback may fail on the Vercel domain unless `/__/auth` is proxied there and `FIREBASE_AUTH_DOMAIN` is changed to match.
 - Bank messages vary; quick add is tested on ICICI, HDFC and SBI style wording. Always check the filled form.
-- No email verification, and no idle lock while a desktop tab stays open.
+- Email confirmation is asked for but not required (requiring it in the rules would lock out older accounts). No idle lock while a desktop tab stays open.
+- Open sign-up means a stranger could use up the shared free Firebase quota. App Check, or turning sign-up off, prevents it.
 
 ## To-do list (keep current)
 **Done:** per-person lending view; CSV import; year in review; editable presets; recurring income + editing; dark mode; search + filters + printable statement; PIN lock; income-vs-spend and category charts; accounts + transfers; presets; custom categories; goals; previous-balance expense; loans with interest + close suggestions; lending (owed to me); Google sign-in; overdraft guards; History; backup/restore/clear data; Reset this device; About fixes; project context + tests.

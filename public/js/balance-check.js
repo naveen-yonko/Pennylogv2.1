@@ -40,11 +40,11 @@ function viewBalanceCheckSheet() {
       <p id="shCheck" style="font-size:16px;font-weight:700;margin:0">Check ${esc(a.name)}</p>
       <button data-click="closeBalanceCheck()" aria-label="Close" style="border:none;background:none;cursor:pointer;color:var(--ink-soft);padding:4px">${icon("close", 18)}</button>
     </div>
-    <p style="font-size:13px;margin:0 0 12px">PennyLog says ${a.credit ? "you owe" : "you have"} <strong class="num">${fmtExact(a.credit ? -now : now)}</strong> today.</p>
+    <p style="font-size:14px;margin:0 0 12px">PennyLog says ${a.credit ? "you owe" : "you have"} <strong class="num">${fmtExact(a.credit ? -now : now)}</strong> today.</p>
     <label class="fl" for="checkReal">${a.credit ? "What you really owe (\u20B9)" : "What you really have (\u20B9)"}</label><input id="checkReal" type="number" step="0.01" placeholder="0" data-input="updateBalanceGap()"/>
-    <p id="checkGap" role="status" style="font-size:13px;font-weight:600;margin:10px 0 0"></p>
-    <p style="font-size:11.5px;color:var(--ink-faint);margin:8px 0 0">Remember what it was? Close this and add those entries instead. An adjustment goes under \u201cOther\u201d and counts in this month's spending or income.</p>
-    <p id="checkError" role="alert" style="font-size:12px;color:var(--danger);margin:8px 0 0;display:none"></p>
+    <p id="checkGap" role="status" style="font-size:14px;font-weight:600;margin:10px 0 0"></p>
+    <p style="font-size:12.5px;color:var(--ink-faint);margin:8px 0 0">Remember what it was? Close this and add those entries instead. An adjustment goes under \u201cOther\u201d and counts in this month's spending or income.</p>
+    <p id="checkError" role="alert" style="font-size:13px;color:var(--danger);margin:8px 0 0;display:none"></p>
     <div class="flex-gap" style="margin-top:18px"><button class="btn-ghost" style="flex:1" data-click="closeBalanceCheck()">Cancel</button><button id="checkSave" class="btn-primary" style="flex:1" data-click="submitBalanceCheck()">Mark as checked</button></div>
   </div></div>`;
 }

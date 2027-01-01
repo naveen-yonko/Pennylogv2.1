@@ -17,7 +17,7 @@ const LOCKED_CATS = { expense: ["Other", LOAN_INTEREST_CATEGORY], income: ["Sala
 const CATS_INCOME = ["Salary","Freelance","Bonus","Interest","Gift","Other"];
 const TAX_80C_LIMIT = 150000;
 const GITHUB_REPO = "https://github.com/naveen-yonko/Pennylogv2.1";
-const APP_VERSION = "4.2";
+const APP_VERSION = "5.0";
 const CONTACT_EMAIL = "naveen2992005@gmail.com"; // shown on the About page
 
 const TYPE_META = {
@@ -53,6 +53,11 @@ const ICONS = {
   mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 6.5l8 6 8-6"/>',
   eye: '<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.5"/>',
   eyeOff: '<path d="M3 3l18 18"/><path d="M10.6 5.7A9.9 9.9 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a13.8 13.8 0 0 1-3 3.6M6.4 6.4C4 8 2.5 10.5 2.5 12c0 0 3.5 6.5 9.5 6.5 1.4 0 2.7-.3 3.8-.9"/><path d="M9.9 10a2.5 2.5 0 0 0 3.5 3.5"/>',
+  dots: '<circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/>',
+  settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
+  filter: '<path d="M4 6.5h16M7 12h10M10 17.5h4"/>',
+  paste: '<rect x="5.5" y="5" width="13" height="15.500" rx="2"/><path d="M9 5V3.500h6V5M9 11h6M9 15h4"/>',
+  share: '<path d="M12 15V4M8 7.500 12 3.500l4 4"/><path d="M6 12v7.500h12V12"/>',
   menu: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
   history: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   transfer: '<path d="M4 8h13"/><path d="M14 4.5 17.5 8 14 11.5"/><path d="M20 16H7"/><path d="M10 12.5 6.5 16 10 19.5"/>',
@@ -167,7 +172,7 @@ function sumBalances(excludeId) {
 // Warning text when paying `outflow` from an account would push it below zero ("" if fine)
 function overdrawMessage(accId, outflow, excludeId) {
   const a = acctById(accId);
-  if (!a || a.credit || !(outflow > 0)) return "";
+  if (!a || a.credit || !(outflow > 0) || !balanceKnown()) return "";
   const bal = accountBalances(excludeId)[accId] || 0;
   if (round2(bal - outflow) >= 0) return "";
   return bal >= 0

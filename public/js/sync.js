@@ -47,12 +47,22 @@ function mergeData(base, mine, theirs) {
 }
 function mergeDB(base, mine, theirs) { return normalizeDB(clone(mergeData(base, mine, theirs))); }
 function fromCloud(data) { return normalizeDB(clone({ txns: data.txns || [], goals: data.goals || {}, recurring: data.recurring || [] })); }
-function saveSyncState() { try { localStorage.setItem(SYNC_KEY, JSON.stringify(SYNC.dirty ? { dirty: true, base: SYNC.base } : { dirty: false })); } catch (e) { /* storage full */ } }
+// The storage may have moved on to someone else's account (they signed in from another tab while this one slept).
+// This tab must not write its ledger there, so it starts again as whoever is signed in now.
+let claimed = false; // this tab has written its owner mark, so a missing or different one means the account changed
+function ownsStorage() {
+  let owner; try { owner = localStorage.getItem(OWNER_KEY); } catch (e) { return true; }
+  if (!claimed || !AUTH.user || owner === AUTH.user.uid) return true;
+  if (typeof location !== "undefined" && location.reload) location.reload();
+  return false;
+}
+function saveSyncState() { if (!ownsStorage()) return; try { localStorage.setItem(SYNC_KEY, JSON.stringify(SYNC.dirty ? { dirty: true, base: SYNC.base } : { dirty: false })); } catch (e) { /* storage full */ } }
 function resetSync() { clearTimeout(SYNC.timer); SYNC = { base: null, dirty: false, loaded: false, busy: false, stash: null, retry: 0, timer: null }; }
 
 let SAVES = 0;
 function saveDB() {
   SAVES++; if (UNDO && SAVES > UNDO.saves) hideToast();
+  if (!ownsStorage()) return;
   saveLocalDB();
   if (!AUTH.user) return;
   SYNC.dirty = true; saveSyncState();
@@ -135,7 +145,8 @@ function isEditing() {
   return !!el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName || "");
 }
 function renderSoon() { if (isEditing()) { renderLater = true; updateSyncChip(); } else render(); }
-document.addEventListener("focusout", () => { if (renderLater) setTimeout(() => { if (renderLater && !isEditing()) render(); }, 0); });
+function flushLater() { if (renderLater && !PRESSING && !isEditing()) render(); }
+document.addEventListener("focusout", () => { if (renderLater || SETTLE) setTimeout(() => { trySettle(); flushLater(); }, 0); });
 if (window.addEventListener) {
   window.addEventListener("online", () => { SYNC.retry = 0; updateSyncChip(); if (AUTH.user && !unsubscribeSnap) listenToCloud(); flushSync(); });
   window.addEventListener("offline", updateSyncChip);
@@ -151,6 +162,7 @@ function runAutoLog() {
 function closeEverything() {
   UI.tab = "home"; UI.showForm = false; UI.showWithdraw = false; UI.showTransfer = false; UI.showAccounts = false; UI.showLoanForm = false; UI.checkAcct = null;
   UI.loanPay = null; UI.editingId = null; UI.editingTransferId = null; UI.loanOpenId = null; UI.personOpen = null; UI.mobileMenuOpen = false;
+  UI.quickMode = false; UI.showStart = false; UI.histOpen = false; UI.open = {};
   UI.goalFormOpen = false; UI.recurringOpen = false; UI.presetFormOpen = false; UI.editingRecId = null; UI.editingPresetId = null; UI.lastAccount = null;
   UI.histQ = ""; UI.histCat = ""; UI.histAcct = ""; UI.histFrom = ""; UI.histTo = "";
   CSV = null; hideToast();
@@ -165,12 +177,12 @@ window.onAuthChange = function (user) {
   const uidNow = user ? user.uid : null;
   // Never mix accounts: whatever was in memory belongs to the previous session (it may have ended in another tab)
   if (sessionUid !== uidNow || !user) { DB = normalizeDB(emptyDB()); resetSync(); if (sessionUid) closeEverything(); }
-  sessionUid = uidNow;
+  sessionUid = uidNow; claimed = false;
   AUTH.user = user; AUTH.ready = true; AUTH.syncState = "offline"; AUTH.slow = false;
   if (!user) {
     // Keep the copy on this device only if it holds changes the cloud never got; the same person gets them back on sign-in
     let unsent = false; try { unsent = !!JSON.parse(localStorage.getItem(SYNC_KEY) || "{}").dirty; } catch (e) { /* damaged */ }
-    if (!unsent) forgetLocalData();
+    if (!unsent) { forgetLocalData(); clearPinData(); } // the next person shouldn't meet this person's PIN
     render(); return;
   }
   if (window.__fb) {
@@ -178,8 +190,10 @@ window.onAuthChange = function (user) {
     if (owner && owner !== user.uid) { forgetLocalData(); clearPinData(); }
     AUTH.hasLocal = !!localStorage.getItem(STORE_KEY);
     DB = normalizeDB(loadLocalDB());
-    try { const st = JSON.parse(localStorage.getItem(SYNC_KEY) || "null"); if (st && st.dirty) { SYNC.dirty = true; SYNC.base = st.base ? normalizeDB(st.base) : null; } } catch (e) { /* damaged: the cloud copy wins */ }
-    try { localStorage.setItem(OWNER_KEY, user.uid); } catch (e) { /* ignore */ }
+    try { const st = JSON.parse(localStorage.getItem(SYNC_KEY) || "null"); if (st && st.dirty) { SYNC.dirty = true; SYNC.base = st.base ? normalizeDB(st.base) : null; }
+      // Fully synced last time: that copy is the base, so something deleted before the cloud answers stays deleted
+      else if (st && AUTH.hasLocal && owner === user.uid) SYNC.base = clone(DB); } catch (e) { /* damaged: the cloud copy wins */ }
+    try { localStorage.setItem(OWNER_KEY, user.uid); claimed = localStorage.getItem(OWNER_KEY) === user.uid; } catch (e) { claimed = false; }
     listenToCloud();
     if (!AUTH.hasLocal) { const slow = setTimeout(() => { if (AUTH.user && !SYNC.loaded) { AUTH.slow = true; render(); } }, 8000); if (slow && slow.unref) slow.unref(); }
   }

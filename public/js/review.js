@@ -41,20 +41,20 @@ function viewReview() {
   const years = reviewYears();
   const year = years.includes(UI.reviewYear) ? UI.reviewYear : todayIso().slice(0, 4);
   const d = reviewData(year);
-  let html = `<button class="btn-ghost" style="padding:7px 12px;font-size:12.5px;margin-bottom:12px" data-click="setTab('history')">\u2190 Back to History</button>`;
+  let html = `<button class="btn-ghost" style="padding:7px 12px;font-size:13.5px;margin-bottom:12px" data-click="setTab('history')">\u2190 Back to History</button>`;
   if (years.length > 1) html += `<div class="chips">${years.map(y => `<button class="chip ${y === year ? "on" : ""}" aria-pressed="${y === year}" data-click="setReviewYear('${y}')">${y}</button>`).join("")}</div>`;
   if (!d.rows.length) return html + `<div class="card"><p class="muted" style="margin:0">Nothing logged in ${year} yet. Once you add entries, your year in review shows up here.</p></div>`;
-  html += `<div class="cover" style="margin-bottom:14px"><p style="font-size:12px;opacity:.7;margin:0">${year} in review</p>
-    <p class="num" style="font-size:26px;font-weight:700;margin:4px 0 2px">${fmtINR(d.income - d.spent)} <span style="font-size:13px;font-weight:400;opacity:.7">left after spending</span></p>
-    <p style="font-size:12px;opacity:.7;margin:0">${d.rows.length} entries across ${d.activeMonths} active month${d.activeMonths === 1 ? "" : "s"}</p></div>`;
+  html += `<div class="cover" style="margin-bottom:14px"><p style="font-size:13px;opacity:.7;margin:0">${year} in review</p>
+    <p class="num" style="font-size:26px;font-weight:700;margin:4px 0 2px">${fmtINR(d.income - d.spent)} <span style="font-size:14px;font-weight:400;opacity:.7">left after spending</span></p>
+    <p style="font-size:13px;opacity:.7;margin:0">${d.rows.length} entries across ${d.activeMonths} active month${d.activeMonths === 1 ? "" : "s"}</p></div>`;
   html += `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px">
     ${metricCard("Income", d.income)}${metricCard("Spent", d.spent)}
     ${metricCard("Saved", d.saved, { note: d.withdrawn > 0 ? fmtINR(d.withdrawn) + " withdrawn" : "" })}
     ${metricCard("Savings rate", d.savingsRate === null ? "\u2014" : d.savingsRate + "%", { note: "of income saved from cash" })}</div>`;
-  const dot = (c, l) => `<span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--ink-soft)"><span style="width:8px;height:8px;border-radius:2px;background:${c}"></span>${l}</span>`;
+  const dot = (c, l) => `<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-soft)"><span style="width:8px;height:8px;border-radius:2px;background:${c}"></span>${l}</span>`;
   html += `<div class="card">${sectionLabel("Month by month")}${groupedBars(d.months)}
     <div style="display:flex;gap:14px;margin-top:10px;flex-wrap:wrap">${dot("var(--income)", "Income")}${dot("var(--expense)", "Spent")}${dot("var(--saving)", "Saved")}</div></div>`;
-  const hl = (label, value, sub) => `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><span style="font-size:13px;color:var(--ink-soft)">${label}</span><span style="text-align:right"><span class="num" style="font-size:13.5px;font-weight:700">${value}</span>${sub ? `<span style="display:block;font-size:11px;color:var(--ink-faint)">${sub}</span>` : ""}</span></div>`;
+  const hl = (label, value, sub) => `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><span style="font-size:14px;color:var(--ink-soft)">${label}</span><span style="text-align:right"><span class="num" style="font-size:15px;font-weight:700">${value}</span>${sub ? `<span style="display:block;font-size:12px;color:var(--ink-faint)">${sub}</span>` : ""}</span></div>`;
   let h = "";
   if (d.best) h += hl("Best month", monthLong(d.best.key), (d.best.net >= 0 ? fmtINR(d.best.net) + " left over" : fmtINR(-d.best.net) + " overspent"));
   if (d.worst && d.worst !== d.best) h += hl("Toughest month", monthLong(d.worst.key), (d.worst.net >= 0 ? fmtINR(d.worst.net) + " left over" : fmtINR(-d.worst.net) + " overspent"));
@@ -65,7 +65,7 @@ function viewReview() {
   html += needsWantsCard(d.expenses, "Needs vs wants \u00b7 " + year, d.income);
   html += categoryBreakdownCard(d.expenses, "Where your money went \u00b7 " + year);
   if (d.topExpenses.length) {
-    html += `<div class="card">${sectionLabel("Biggest expenses")}${d.topExpenses.map(t => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><span style="min-width:0"><span style="display:block;font-size:13px">${esc(t.note || t.category)}</span><span style="display:block;font-size:11px;color:var(--ink-faint)">${esc(t.category)} \u00b7 ${fmtDateFull(t.date)}</span></span><span class="num" style="font-weight:700;font-size:13.5px;color:var(--expense);flex-shrink:0">${fmtINR(t.amount)}</span></div>`).join("")}</div>`;
+    html += `<div class="card">${sectionLabel("Biggest expenses")}${d.topExpenses.map(t => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><span style="min-width:0"><span style="display:block;font-size:14px">${esc(t.note || t.category)}</span><span style="display:block;font-size:12px;color:var(--ink-faint)">${esc(t.category)} \u00b7 ${fmtDateFull(t.date)}</span></span><span class="num" style="font-weight:700;font-size:15px;color:var(--expense);flex-shrink:0">${fmtINR(t.amount)}</span></div>`).join("")}</div>`;
   }
   return html;
 }
