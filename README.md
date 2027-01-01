@@ -16,7 +16,7 @@
 - Type `chai 20 yesterday`, or paste a bank SMS, and the form fills itself in. You check it before saving.
 - Tap a category, or let a note like "chai" pick it. Sums like `120+45` work in the amount box.
 - Shortcuts for what you log often, and home-screen shortcuts
-- Import bank statements (CSV), with likely duplicates marked
+- Import a PhonePe statement (PDF) or a bank statement (CSV), with likely duplicates marked
 
 **Know where you stand**
 - Separate accounts (cash, bank, credit card) with transfers and a balance check
@@ -39,7 +39,7 @@
 
 - Each account's data is one document in Firebase Firestore. The [security rules](firebase/firestore.rules) let only its owner read or change it.
 - Data is encrypted in transit and by Google on its servers, but it is **not end-to-end encrypted**. Whoever runs the Firebase project can technically see it. For full control, [run your own copy](#run-your-own-copy).
-- Pasted bank messages are read on your device and are not stored. Only the entry you save is kept.
+- Pasted bank messages and statement files are read on your device and are not uploaded or stored. Only the entries you save are kept.
 - There are no ads and no analytics.
 - The PIN stops someone casually opening the app on your device. It does not encrypt the data.
 - This repo contains no keys. The Firebase web config is added at build time. Browsers can always see that config, and that is normal: the rules protect the data, not the config.
@@ -104,4 +104,6 @@ Bug reports and suggestions are welcome in [Issues](https://github.com/naveen-yo
 
 ## Licence
 
-[MIT](LICENSE). You can use, change and share this code, as long as you keep the copyright notice.
+PDF reading uses Mozilla's [pdf.js](https://github.com/mozilla/pdf.js) (Apache 2.0, [licence](public/vendor/pdfjs/LICENSE)).
+
+[MIT](LICENSE) for everything else. You can use, change and share this code, as long as you keep the copyright notice.

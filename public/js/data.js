@@ -37,7 +37,7 @@ function sanitizeDB(d) {
   };
   d = isObj(d) ? d : emptyDB();
   d.txns = list(d.txns, "txn").filter(t => VALID_TYPES.includes(t.type) && t.amount !== null && isFinite(Number(t.amount)));
-  d.txns.forEach(t => { t.amount = num(t.amount); t.date = dateFor(t); tidy(t); if (has(t, "recurringMonth") && !/^\d{4}-\d{2}$/.test(t.recurringMonth || "")) delete t.recurringMonth; refs(t, ["account", "from", "to", "loanId", "recurringId", "splitId", "groupId"]); });
+  d.txns.forEach(t => { t.amount = num(t.amount); t.date = dateFor(t); tidy(t); if (has(t, "recurringMonth") && !/^\d{4}-\d{2}$/.test(t.recurringMonth || "")) delete t.recurringMonth; refs(t, ["account", "from", "to", "loanId", "recurringId", "splitId", "groupId", "ref"]); });
   d.recurring = list(d.recurring, "rec").filter(r => ENTRY_TYPES.includes(r.type));
   d.recurring.forEach(r => {
     r.amount = num(r.amount); r.day = Math.min(31, Math.max(1, Math.round(num(r.day)) || 1)); tidy(r); refs(r, ["account"]);

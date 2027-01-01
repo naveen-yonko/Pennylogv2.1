@@ -50,6 +50,7 @@ if (window.addEventListener) {
 
 // ---- what's new ---- Shown on Home once per device and version. Change this list with APP_VERSION.
 const NEWS = [
+  ["Import from PhonePe", "Download your statement in PhonePe, then choose it in Settings, Import a statement. It is read on your device and never uploaded."],
   ["Adding is quicker", "Amount first, then tap a category. You can type sums like 120+45."],
   ["Shorter Home", "What's due, your budget and recent entries come first. Charts are under More about this month."],
   ["New Settings page", "Accounts, categories, backup, PIN and dark mode are together, under More."],
