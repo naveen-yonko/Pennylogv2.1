@@ -3,13 +3,13 @@
 **Read this first.** Keep it updated at the end of every piece of work (changelog + any new rule).
 
 ## Where we are right now (handoff summary, update every session)
-- **Current: v5.0** (Dec 2026): security and sync overhaul, new folders, and the features in the changelog.
+- **Current: v5.1** (Dec 2026): security and sync overhaul, new folders, and the features in the changelog.
 - **Checked in desktop Chrome** with the production headers and a fake Firebase. Not checked: real Firebase, a real phone, Safari.
 
 ## Quick start (every session)
 ```
 git clone https://github.com/naveen-yonko/Pennylogv2.1 && cd Pennylogv2.1
-node tests/tests.js   # 819 checks, no install needed; must end with "0 failed"
+node tests/tests.js   # 833 checks, no install needed; must end with "0 failed"
 ```
 
 ## What it is
@@ -33,6 +33,7 @@ PennyLog is a personal expense / income / savings / loan tracker for one person:
 | `public/js/entry-form.js` | sums in the amount box, category tiles, details line, first-run card, "close without saving?" |
 | `public/js/navigation.js` | the phone's Back button (`NAV`, `PARENT` pages) |
 | `public/js/updates.js` | new-version message and the What's new card |
+| `public/js/statement-import.js`, `public/vendor/pdfjs/` | PhonePe PDF statements; Mozilla's PDF reader (Apache 2.0) |
 | `public/js/csv-import.js, a11y.js, actions.js` | bank import; focus and keyboard; what buttons do |
 | `public/js/main.js` | `render()`, the `ACTIONS` allowlist, start-up. Loaded last |
 | `public/sw.js` | service worker, network-first; its `JS` list must match the page (tested). Raise the cache name when files change |
@@ -63,7 +64,7 @@ PennyLog is a personal expense / income / savings / loan tracker for one person:
 - Pages (`UI.tab`): home, expenses ("Spending"), history, income, savings, loans ("Lend & borrow"), bills, goals ("Budgets & goals"), settings, and categories / shortcuts / review, which open from another page. The phone's bottom menu has Home, Spending, add, History, More; More lists the rest. The desktop sidebar shows all.
 
 ## Data model
-Transaction (`DB.txns`, newest first): `{ id, type, amount, category, date "YYYY-MM-DD", note, account?, source?, from?, to?, loanId?, kind?, recurringId?, recurringMonth?, splitId?, groupId? }`
+Transaction (`DB.txns`, newest first): `{ id, type, amount, category, date "YYYY-MM-DD", note, account?, source?, from?, to?, loanId?, kind?, recurringId?, recurringMonth?, splitId?, groupId?, ref? }`
 - `splitId` links your share of a bill to the loans it created. `groupId` links the parts of one purchase split across categories; each part is an ordinary expense.
 - Accounts may carry `lastChecked` (date of the last balance check). `goals.overallBudget` is the total monthly budget.
 - `income` (+cash), `expense` (−cash), `saving` (−cash if `source!=="external"`; `external` = side-hustle money that never sat in your accounts), `withdrawal` (savings → cash, `category` = which saving), `transfer` (between accounts, net 0), `borrow` (+cash, loan received), `repay` (−cash, loan principal), plus loan **interest** = an `expense` with `category "Loan interest"` and `loanId`.
@@ -104,6 +105,7 @@ Migration path: keep all storage behind `saveDB / normalizeDB / onAuthChange`, m
 - This repo is public: no secrets, keys, real transactions or personal details in code, notes, commits or screenshots.
 
 ## Changelog (newest first)
+- **5.1** **PhonePe statement import** (`statement-import.js`): Settings > Import a statement takes the PDF from PhonePe > History > Download Statement. Read on the device with Mozilla's pdf.js (`public/vendor/pdfjs`, legacy build 6.5.438, loaded only when a PDF is picked; worker and module are our own files, so the security policy is unchanged). `parsePhonePe()` works on text positions and knows both layouts (`DEBIT ₹` / `Debit INR`), wrapped names, dates and amounts, and password-protected files. Rows go to the same preview as CSV. Imported entries carry `ref` (PhonePe's transaction number), so importing the same period again adds nothing. The preview can change categories per name, map several bank accounts, and leave today's balance unchanged (`keepByDefault`). Tested with made-up statements only: check against a real one.
 - **5.0** **Easier to use**, from a first-time-user test on a phone-sized screen and published research: add form is amount, category tiles, note, with the rest folded away; sums like `120+45`; a note picks its usual category; first-run balance card; no below-zero warnings until a balance or income is known; every save is confirmed with Undo; shorter Home; Settings page; Monthly bills page; History filters fold away; tap a category or a calendar day to see its entries; the Back button works; asks before a half-filled form is lost; ask a friend for money through the share menu; safe-to-spend never exceeds what is left of the total budget. **Fixed:** self-saving fields swallowed the next tap. **Security:** something deleted before the cloud answered came back (also "Erase all"); a tab left from another login could write into the new person's data; amounts are hidden in the app switcher when a PIN is set; PIN tries are shared by all tabs; a hostile CSV could freeze the app; new email accounts get a confirmation link.
 - **4.2 (sharing)** Search description, link preview tags, `robots.txt`, `sitemap.xml` and `icons/share.jpg` (1200x630, demo data). They hold the live address in full. A line on the phone login page says what the app is.
 - **4.2 (build only)** The build id is now a hash of the files in `dist/`, so the update message appears only when the app itself changes, not after README, test or notes commits.

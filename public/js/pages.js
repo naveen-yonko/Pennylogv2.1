@@ -628,9 +628,9 @@ function viewDataCard() {
   return `<div class="card">${sectionLabel("Your data")}
     ${settingRow("download", "Download a backup", "Everything, in one file you can restore later", "exportBackup()")}
     ${settingRow("repeat", "Restore a backup", "Replaces what is here now", "pickFile('restoreFile')")}
-    ${settingRow("paste", "Import a bank statement", "CSV file from your bank", "pickFile('csvFile')")}
+    ${settingRow("paste", "Import a statement", "PhonePe PDF, or a CSV file from your bank", "pickFile('csvFile')")}
     ${settingRow("share", "Export to a spreadsheet", "CSV file for Excel or Google Sheets", "exportCsv()")}
     <input id="restoreFile" type="file" accept=".json,application/json" style="display:none" data-change="onRestoreFile(this)"/>
-    <input id="csvFile" type="file" accept=".csv,text/csv,text/plain" style="display:none" data-change="onCsvInput(this)"/>
+    <input id="csvFile" type="file" accept=".csv,.pdf,text/csv,text/plain,application/pdf" style="display:none" data-change="onCsvInput(this)"/>
   </div>`;
 }

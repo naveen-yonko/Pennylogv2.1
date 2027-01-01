@@ -455,3 +455,6 @@ button.cal-day { color: var(--ink); font-weight: 600; cursor: pointer; }
 
 .sheet .chips.scroll { margin-right: -20px; padding-right: 20px; }
 @media (min-width: 900px) { .content > .wide:last-of-type { margin-top: 14px; } .sheet .chips.scroll { flex-wrap: wrap; margin-right: 0; padding-right: 0; } }
+
+/* import preview */
+.mini-select { width: auto; max-width: 180px; height: 38px; margin-top: 5px; padding: 0 30px 0 12px; font-size: 13px; border-color: var(--line-strong); }
